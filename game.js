@@ -447,7 +447,7 @@
   }
 
   // ---------- Screens ----------
-  const ovs = ['ovTitle', 'ovLevels', 'ovIntro', 'ovResult'];
+  const ovs = ['ovTitle', 'ovLevels', 'ovIntro', 'ovResult', 'ovFeedback'];
   function show(id) { for (const o of ovs) $(o).classList.toggle('on', o === id); }
   function goTitle() {
     G.screen = 'title'; G.drag = null;
@@ -531,8 +531,65 @@
       if (last) { const m = document.createElement('p'); m.className = 'small'; m.textContent = 'That was the last level in this test build.'; bb.appendChild(m); }
     }
     $('resBestWrap').style.display = '';
+    if (CFG.feedback && !store.get('ek-rated', false) && (G.daily || G.idx >= 1)) {
+      const b = document.createElement('button'); b.textContent = 'Rate the game'; b.onclick = () => openFeedback('ovResult'); bb.appendChild(b);
+    }
     show('ovResult');
   }
+
+  // ---------- Player feedback (site build only) ----------
+  // Stars and tags are sent as anonymous GoatCounter events. A free-text
+  // comment is sent only if CFG.formUrl is set (for example a Formspree form).
+  const FB_TAGS = ['Fun', 'Too hard', 'Too easy', 'Hard to drag', 'Want more levels', 'Want new ships'];
+  let fb = { stars: 0, tags: new Set(), back: 'ovTitle' };
+  function openFeedback(back) {
+    fb = { stars: 0, tags: new Set(), back };
+    const st = $('fbStars'); st.innerHTML = '';
+    for (let k = 1; k <= 5; k++) {
+      const b = document.createElement('button');
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-label', k + (k > 1 ? ' stars' : ' star'));
+      b.onclick = () => { fb.stars = k; drawStars(); $('fbSend').disabled = false; sfx.rotate(); };
+      st.appendChild(b);
+    }
+    drawStars();
+    const ch = $('fbChips'); ch.innerHTML = '';
+    for (const t of FB_TAGS) {
+      const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-pressed', 'false');
+      b.onclick = () => { const on = !fb.tags.has(t); on ? fb.tags.add(t) : fb.tags.delete(t); b.setAttribute('aria-pressed', on); };
+      ch.appendChild(b);
+    }
+    const tx = $('fbText'); tx.value = ''; tx.hidden = !CFG.formUrl;
+    $('fbSend').disabled = true; $('fbSend').textContent = 'Send';
+    show('ovFeedback');
+  }
+  function drawStars() {
+    [...$('fbStars').children].forEach((b, i) => { b.innerHTML = STAR(i < fb.stars).replace(' class="s"', ''); b.setAttribute('aria-checked', i + 1 === fb.stars); });
+  }
+  function sendFeedback() {
+    if (!fb.stars) return;
+    const slug = t => t.toLowerCase().replace(/[^a-z]+/g, '-');
+    track('feedback-' + fb.stars + '-stars');
+    for (const t of fb.tags) track('feedback-' + slug(t));
+    const text = CFG.formUrl ? $('fbText').value.trim().slice(0, 500) : '';
+    if (CFG.formUrl && (text || fb.tags.size)) {
+      try {
+        fetch(CFG.formUrl, {
+          method: 'POST', headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stars: fb.stars, tags: [...fb.tags].join(', '), comment: text, level: G.daily ? 'daily ' + G.daily : 'level ' + (G.idx + 1) })
+        }).catch(() => { });
+      } catch (e) { }
+    }
+    store.set('ek-rated', true);
+    $('rateBtn').hidden = true;
+    sfx.win();
+    toast('Thanks for the feedback!');
+    show(fb.back === 'ovResult' ? 'ovResult' : 'ovTitle');
+    if (fb.back === 'ovResult') { const rb = [...$('resBtns').children].find(b => b.textContent === 'Rate the game'); if (rb) rb.remove(); }
+  }
+  $('fbSend').onclick = sendFeedback;
+  $('fbCancel').onclick = () => show(fb.back);
+  $('rateBtn').onclick = () => { audio(); openFeedback('ovTitle'); };
+  if (CFG.feedback) $('rateBtn').hidden = false;
   function showCapsized() {
     G.screen = 'capsized';
     $('resTag').textContent = levelLabel();

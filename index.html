@@ -51,6 +51,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #grid button.done{background:#e7f6ec}
 #toast{position:absolute;left:50%;top:126px;transform:translate(-50%,-8px);background:#13293ae6;color:#fffaf0;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;white-space:nowrap;opacity:0;transition:.3s;pointer-events:none;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+button[hidden],textarea[hidden]{display:none}
+.rate{display:flex;justify-content:center;gap:4px;margin:6px 0}
+.rate button{min-height:48px;min-width:48px;padding:0;background:none;box-shadow:none}
+.rate svg{width:40px;height:40px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:4px 0 12px}
+.chips button{min-height:40px;padding:0 12px;font-size:14px;background:#eef3f5;box-shadow:none;border:2px solid transparent}
+.chips button[aria-pressed=true]{background:#13293a;color:#fffaf0}
+#fbText{width:100%;font:600 15px/1.4 Nunito,sans-serif;border:2px solid #13293a33;border-radius:10px;padding:8px;resize:none;margin:0 0 10px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
 #share{width:100%;font:600 14px/1.4 Nunito,monospace;border:2px solid #13293a33;border-radius:10px;padding:8px;resize:none;margin:4px 0 8px;background:#fff;color:var(--ink);display:none}
 .tag{display:inline-block;background:#13293a;color:#fffaf0;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.card,.ov{transition:none}.stars svg.s{animation:none}}
@@ -75,8 +83,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
         <button class="pri" id="playBtn">Play</button>
         <button id="dailyBtn">Daily ship</button>
         <button id="levelsBtn">Levels</button>
+        <button id="rateBtn" hidden>Rate the game</button>
       </div>
-      <div class="small" id="titleNote">No sign-up. Visits and level plays are counted anonymously, with no cookies.</div>
+      <div class="small" id="titleNote">No sign-up. Visits, level plays and ratings are counted anonymously, with no cookies.</div>
     </div></div>
 
     <div class="ov" id="ovLevels"><div class="card">
@@ -90,6 +99,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <h2 id="introName">First crates</h2>
       <p id="introTip"></p>
       <div class="btns"><button class="pri" id="introGo">Start loading</button></div>
+    </div></div>
+
+    <div class="ov" id="ovFeedback"><div class="card">
+      <h2>How was it?</h2>
+      <div class="rate" id="fbStars" role="radiogroup" aria-label="Your rating"></div>
+      <p class="small" style="margin:4px 0 6px">Pick anything that fits</p>
+      <div class="chips" id="fbChips"></div>
+      <textarea id="fbText" rows="3" maxlength="500" placeholder="Anything else? Please don't write your name, email or other personal details." hidden></textarea>
+      <div class="btns row"><button id="fbCancel">Not now</button><button class="pri" id="fbSend" disabled>Send</button></div>
+      <div class="small">No names or emails. Only your answers are sent.</div>
     </div></div>
 
     <div class="ov" id="ovResult"><div class="card">
@@ -107,7 +126,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <button id="restartBtn" class="icon"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>Restart</button>
   </footer>
 </div>
-<script>window.EK_CONFIG = { landInGame: false, analytics: true };</script>
+<script>window.EK_CONFIG = { landInGame: false, analytics: true, feedback: true, formUrl: '' };</script>
 <!-- Anonymous visitor counts (no cookies): GoatCounter, code evenkeel -->
 <script data-goatcounter="https://evenkeel.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="core.js"></script>
