@@ -694,7 +694,7 @@ function meiAI(f, dt) {
 }
 function showCombo() { if (TEST || G.combo < 2) return; const c = $('combo'); c.firstChild.textContent = G.combo; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop', 'on'); }
 let lastShout = -10;
-function shoutFor(name, gap = 0.6) { if (TEST || G.t - lastShout < gap || G.mode === 'talk') return; lastShout = G.t; const e = shoutMan.lines[name]; if (e) playShout('voices/' + e.f); }
+function shoutFor(name, gap = 0.6) { if (G.t - lastShout < gap || G.mode === 'talk') return; if (TEST) { lastShout = G.t; if (window.__SHOUTLOG__) window.__SHOUTLOG__(name); return; } lastShout = G.t; const e = shoutMan.lines[name]; if (e) playShout('voices/' + e.f); }
 let lastCall = -10;
 function callout(who, text) { if (G.t - lastCall < 4) return; lastCall = G.t; if (TEST) return; const c = $('call'); c.textContent = who + ': ' + text; c.classList.add('on'); clearTimeout(callout.tm); callout.tm = setTimeout(() => c.classList.remove('on'), 1600); }
 function meiWarn(b) { if (team.includes(mei) && b.target === hero && b.pos.distanceTo(hero.pos) < 4) callout('Mei', b.type === 'ninja' || b.type === 'captain' ? 'Behind you!' : b.type === 'brute' ? 'Big slam, get out!' : 'Watch out, Ren!'); }
@@ -803,6 +803,7 @@ function update(dt, t) {
   // the speaker's mouth follows their recorded voice (or a gentle pattern when there is no recording)
   if (G.mode === 'talk' && G.speaker) { const F = G.speaker.P.F, lv = TEST || !soundReady() ? 0 : clipLevel(); if (F) F.amp = Math.max(F.amp, lv > 0 ? lv : (!dlgMan.lines[lineId(G.talkQ[G.talkI][0], G.talkQ[G.talkI][1])] && G.talkT < G.lineEst ? 0.25 + 0.25 * Math.abs(Math.sin(G.talkT * 13)) : 0)); }
   // camera
+  if (G.reelCam) { G.reelCam(camera, dt); hud(t); return; } // used only by the reel recorder
   if (G.mode === 'talk' && talkWalk && hero.vel.lengthSq() > 1) G.talkWalked = true;
   if (G.mode === 'talk' && G.speaker && G.prevMode !== 'film' && !G.talkWalked) {
     const sp = G.speaker, h = sp.pos.clone().add(V3(0, 1.62 * (sp.o.scale || 1), 0));
@@ -842,8 +843,8 @@ function talkCamOffset(sp, h) {
   const tries = [0.5, -0.5, 0.15, -0.15, 0.85, -0.85].map(x => (G.talkI % 2 ? -x : x));
   const own = o => { for (let p = o; p; p = p.parent) if (p === sp.root || p === hero.root) return true; return false; };
   for (const side of tries) {
-    const a = sp.face + side, off = V3(Math.sin(a) * 2.3, 0.18, Math.cos(a) * 2.3), dir = off.clone().normalize();
-    ray.set(h, dir); ray.far = 2.5;
+    const a = sp.face + side, off = V3(Math.sin(a) * 1.75, 0.12, Math.cos(a) * 1.75), dir = off.clone().normalize();
+    ray.set(h, dir); ray.far = 1.95;
     const hit = ray.intersectObjects(scene.children, true).find(x => x.object.visible && x.object.material && !x.object.material.transparent && x.object.material.side !== THREE.BackSide && !own(x.object) && !x.object.isPoints && !x.object.isSprite);
     if (!hit) return off;
   }
@@ -966,4 +967,4 @@ if (!TEST) {
   document.addEventListener('visibilitychange', () => suspend(document.hidden));
   requestAnimationFrame(frame);
 }
-window.__GAME__ = { film, mei, emperor, scene, camera, update, G, hero, kaede, bao, master, get foes() { return foes; }, startMission, advanceTalk, input, awake, cam, save, MISSIONS };
+window.__GAME__ = { film, mei, emperor, scene, camera, update, G, hero, kaede, bao, master, fen, get foes() { return foes; }, startMission, advanceTalk, input, awake, cam, save, MISSIONS, makeFoe, removeFoe, setArea, setTime, AREAS, startAttack, damage, awaken, endAwaken, teamStrike, aura, resetActors, setTeam, talk, lineId, beacon, burst, slash, sparkMat, dustMat, smokeMat, perfectDodge, get slowMo() { return slowMo; }, set slowMo(v) { slowMo = v; } };

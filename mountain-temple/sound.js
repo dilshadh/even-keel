@@ -162,7 +162,7 @@ function ambience() {
 }
 
 // ---------- effects ----------
-export function sfxPlay(name, vol = 1) {
+export function sfxPlay(name, vol = 1) { if (typeof window !== 'undefined' && window.__SFXLOG__) window.__SFXLOG__(name, arguments[1]);
   if (!ctx) return; const t = ctx.currentTime;
   const nz = (dur, type, freq, v, to) => { const n = noise(), f = ctx.createBiquadFilter(), e = g(0); f.type = type; f.frequency.setValueAtTime(freq, t); if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur); n.connect(f); f.connect(e); e.connect(sfx); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(v * vol, t + 0.01); e.gain.exponentialRampToValueAtTime(0.0001, t + dur); n.start(t, Math.random()); n.stop(t + dur + 0.05); };
   const tone = (f0, f1, dur, v, type = 'sine') => { const o = ctx.createOscillator(), e = g(0); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(v * vol, t + 0.008); e.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(e); e.connect(sfx); o.start(t); o.stop(t + dur + 0.05); };

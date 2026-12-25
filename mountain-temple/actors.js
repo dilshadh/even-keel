@@ -35,12 +35,12 @@ export function fighter(o) {
     const e = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), eyeMat); e.scale.set(0.8, 1.35, 0.45); eg.add(e);
     const w = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 4), shine); w.position.set(-0.015, 0.03, 0.02); eg.add(w); F.eyes.push(eg);
     const bg = new THREE.Group(); bg.position.set(s * 0.095, 0.095, 0.25); head.add(bg);
-    const b = new THREE.Mesh(box(0.12, 0.034, 0.025), browMat); bg.add(b); F.brows.push({ g: bg, s });
+    const b = new THREE.Mesh(box(0.135, 0.048, 0.03), browMat); bg.add(b); F.brows.push({ g: bg, s });
   });
   const my = o.style === 'master' ? -0.085 : -0.115, mz = o.style === 'master' ? 0.245 : 0.218;
   const mg = new THREE.Group(); mg.position.set(0, my, mz); head.add(mg); F.mouth = mg;
   const lineG = new THREE.Group(); mg.add(lineG); F.line = lineG;
-  const arc = Math.PI * 0.62, ln = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.011, 4, 12, arc), lineMat); ln.rotation.z = -Math.PI / 2 - arc / 2; ln.position.y = 0.055; lineG.add(ln);
+  const arc = Math.PI * 0.62, ln = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 4, 12, arc), lineMat); ln.rotation.z = -Math.PI / 2 - arc / 2; ln.position.y = 0.055; lineG.add(ln);
   const open = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 8), mouthMat); open.scale.set(1, 0.1, 0.35); open.visible = false; mg.add(open); F.open = open;
   hair(head, o);
   if (o._bow) P.shL.add(o._bow);
@@ -130,9 +130,9 @@ function face(f, dt, t) {
   for (const key in c) c[key] = lerp(c[key], e[key], k);
   let lid = c.lid; if (t > F.blinkAt) { if (t > F.blinkAt + 0.12) F.blinkAt = t + 2 + Math.random() * 3.5; else lid *= 0.08; }
   F.eyes.forEach(g => g.scale.set(1, Math.max(0.06, lid), 1));
-  F.brows.forEach(({ g, s }) => { g.rotation.z = s * c.ang; g.position.y = 0.095 + c.y + (lid > 1 ? (lid - 1) * 0.05 : 0); });
-  const talkOpen = F.amp > 0.02 ? 0.2 + F.amp * 0.9 : 0, open = Math.max(c.open, talkOpen);
-  F.open.visible = open > 0.08; F.open.scale.set(0.75 + Math.max(0, c.smile) * 0.35 - open * 0.15, Math.max(0.1, open * 0.75), 0.35);
+  F.brows.forEach(({ g, s }) => { g.rotation.z = s * c.ang * 1.35; g.position.y = 0.095 + c.y + (lid > 1 ? (lid - 1) * 0.05 : 0); });
+  const talkOpen = F.amp > 0.02 ? 0.3 + F.amp * 1.0 : 0, open = Math.max(c.open, talkOpen);
+  F.open.visible = open > 0.08; F.open.scale.set(0.85 + Math.max(0, c.smile) * 0.35 - open * 0.15, Math.max(0.12, open * 0.95), 0.35);
   F.line.visible = open < 0.18; const sm = clampAbs(c.smile); F.line.scale.set(1, sm, 1);
   F.amp *= Math.pow(0.001, dt);
 }
