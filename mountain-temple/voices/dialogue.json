@@ -1,0 +1,749 @@
+{
+"engine": "mixed",
+"lines": {
+"1f9wh2j": {
+"f": "d-1f9wh2j.mp3",
+"d": 1.85,
+"who": "Kaede",
+"text": "Then do not look down.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"1n4hq2e": {
+"f": "d-1n4hq2e.mp3",
+"d": 4.01,
+"who": "Ren",
+"text": "And you are Kaede. The girl who has never lost a duel.",
+"emo": "smile",
+"engine": "chatterbox"
+},
+"mm7ir4": {
+"f": "d-mm7ir4.mp3",
+"d": 4.18,
+"who": "Bao",
+"text": "Quiet, please. This post and I are in the middle of a very serious fight.",
+"emo": "determined",
+"engine": "chatterbox"
+},
+"1t13wf0": {
+"f": "d-1t13wf0.mp3",
+"d": 5.14,
+"who": "Bao",
+"text": "A mission? With danger? I am in. I will bring my staff. And dumplings.",
+"emo": "smile",
+"engine": "chatterbox"
+},
+"p000n4": {
+"f": "d-p000n4.mp3",
+"d": 5.3,
+"who": "Master Ishin",
+"text": "Last night, the Black Crane Clan entered the palace... and took the emperor himself.",
+"emo": "sad",
+"engine": "chatterbox"
+},
+"pk5nj6": {
+"f": "d-pk5nj6.mp3",
+"d": 6.65,
+"who": "Master Ishin",
+"text": "Men who want the Lotus Throne. And they have sent bandits to silence every temple on this mountain.",
+"emo": "calm",
+"engine": "chatterbox"
+},
+"1mb7wvz": {
+"f": "d-1mb7wvz.mp3",
+"d": 3.77,
+"who": "Bandit",
+"text": "Ha! The old man left children to guard his gate!",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"lwmin": {
+"f": "d-lwmin.mp3",
+"d": 2.59,
+"who": "Ren",
+"text": "Kaede! Bao! With me!",
+"emo": "shout",
+"engine": "chatterbox"
+},
+"4bi3as": {
+"f": "d-4bi3as.mp3",
+"d": 6.1,
+"who": "Master Ishin",
+"text": "Those men came down the mountain road. Follow it. The emperor\u2019s trail begins there.",
+"emo": "calm",
+"engine": "chatterbox"
+},
+"waxa1l": {
+"f": "d-waxa1l.mp3",
+"d": 4.92,
+"who": "Fen",
+"text": "Temple students! Thank the mountains. Master Ishin said you would come.",
+"emo": "smile",
+"engine": "chatterbox"
+},
+"18lmry5": {
+"f": "d-18lmry5.mp3",
+"d": 3.41,
+"who": "Kaede",
+"text": "Then let them try a third time. We will be waiting.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"1ed0y6a": {
+"f": "d-1ed0y6a.mp3",
+"d": 3.34,
+"who": "Bao",
+"text": "And I strike the hardest. That is just science.",
+"emo": "smile",
+"engine": "chatterbox"
+},
+"1itnfan": {
+"f": "d-1itnfan.mp3",
+"d": 3.77,
+"who": "Bao",
+"text": "Archers up ahead! Charge them, or step out of the red line!",
+"emo": "shout",
+"engine": "chatterbox"
+},
+"zttuqg": {
+"f": "d-zttuqg.mp3",
+"d": 3.48,
+"who": "Ren",
+"text": "Iron Mask? Then he is the one we are looking for.",
+"emo": "determined",
+"engine": "chatterbox"
+},
+"1mxd6yu": {
+"f": "d-1mxd6yu.mp3",
+"d": 3.53,
+"who": "Kaede",
+"text": "Wait. Look what that bandit dropped. The emperor\u2019s seal.",
+"emo": "shock",
+"engine": "chatterbox"
+},
+"1zxb9p": {
+"f": "d-1zxb9p.mp3",
+"d": 2.71,
+"who": "Ren",
+"text": "He is alive. And we are close.",
+"emo": "determined",
+"engine": "chatterbox"
+},
+"adeeg": {
+"f": "d-adeeg.mp3",
+"d": 4.85,
+"who": "Kaede",
+"text": "Stay out of it. Strike them from behind, and they fall without a sound.",
+"emo": "whisper",
+"engine": "chatterbox"
+},
+"8rt208": {
+"f": "d-8rt208.mp3",
+"d": 3.77,
+"who": "Kaede",
+"text": "Then they call their friends. And you get the fight you keep asking for.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"qct9c8": {
+"f": "d-qct9c8.mp3",
+"d": 4.37,
+"who": "Kaede",
+"text": "Not one lookout saw us. You are better at this than you look, Ren.",
+"emo": "smile",
+"engine": "chatterbox"
+},
+"12atj08": {
+"f": "d-12atj08.mp3",
+"d": 4.97,
+"who": "Bao",
+"text": "His front is armoured! Wait for the big slam, get out of the red, then hit him while he is dizzy!",
+"emo": "shout",
+"engine": "chatterbox"
+},
+"1cd4cke": {
+"f": "d-1cd4cke.mp3",
+"d": 4.87,
+"who": "Ox",
+"text": "And past that bridge... is Raiko. Nobody comes back from Raiko.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"xlvq9a": {
+"f": "d-xlvq9a.mp3",
+"d": 2.81,
+"who": "Mei",
+"text": "You fight well. For temple kids.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"6ans6p": {
+"f": "d-6ans6p.mp3",
+"d": 7.13,
+"who": "Mei",
+"text": "Mei. One year ago, the Black Crane burned my village to the ground. I was the only one who ran fast enough.",
+"emo": "sad",
+"engine": "chatterbox"
+},
+"1w4nl0t": {
+"f": "d-1w4nl0t.mp3",
+"d": 1.85,
+"who": "Bao",
+"text": "Can you cook, at least?",
+"emo": "smile",
+"engine": "chatterbox"
+},
+"3res65": {
+"f": "d-3res65.mp3",
+"d": 1.46,
+"who": "Bao",
+"text": "Welcome to the team!",
+"emo": "smile",
+"engine": "chatterbox"
+},
+"lo8015": {
+"f": "d-lo8015.mp3",
+"d": 4.1,
+"who": "Bao",
+"text": "You know why I joke so much, Ren? Because if I stop... I get scared.",
+"emo": "sad",
+"engine": "chatterbox"
+},
+"qg2h17": {
+"f": "d-qg2h17.mp3",
+"d": 4.27,
+"who": "Kaede",
+"text": "Archers on the far side! Keep moving! Step out of the red lines!",
+"emo": "shout",
+"engine": "chatterbox"
+},
+"5jliw6": {
+"f": "d-5jliw6.mp3",
+"d": 5.06,
+"who": "Iron Mask",
+"text": "He trained me too, you know. I was his first student. His best.",
+"emo": "calm",
+"engine": "chatterbox"
+},
+"5kqt1s": {
+"f": "d-5kqt1s.mp3",
+"d": 7.03,
+"who": "Iron Mask",
+"text": "Because Ishin chose peace. I chose power. Come. Show me what peace can do.",
+"emo": "angry",
+"engine": "chatterbox"
+},
+"1u4oxfk": {
+"f": "d-1u4oxfk.mp3",
+"d": 5.02,
+"who": "Iron Mask",
+"text": "You fought like a team. He never taught me that. Maybe I never listened.",
+"emo": "sad",
+"engine": "chatterbox"
+},
+"ttc2sz": {
+"f": "d-ttc2sz.mp3",
+"d": 8.9,
+"who": "Iron Mask",
+"text": "In his own palace. Raiko holds him there. At the full moon, Raiko sits on the Lotus Throne... and the kingdom kneels.",
+"emo": "pain",
+"engine": "chatterbox"
+},
+"6gun0d": {
+"f": "d-6gun0d.mp3",
+"d": 4.13,
+"who": "Raiko",
+"text": "So this is the boy from the temple steps. You have grown.",
+"emo": "calm",
+"engine": "chatterbox"
+},
+"hf4zav": {
+"f": "d-hf4zav.mp3",
+"d": 6.89,
+"who": "Raiko",
+"text": "Come to the palace tonight, little monk. Watch me take the throne. Then I will tell you everything.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"52jom9": {
+"f": "d-52jom9.mp3",
+"d": 4.75,
+"who": "Kaede",
+"text": "Ren. Whatever he knows about you, it can wait. The emperor cannot.",
+"emo": "determined",
+"engine": "chatterbox"
+},
+"16j68j8": {
+"f": "d-16j68j8.mp3",
+"d": 5.3,
+"who": "Master Ishin",
+"text": "I will hold the gate behind you. Whatever happens in there, Ren... trust your friends.",
+"emo": "calm",
+"engine": "chatterbox"
+},
+"4br25z": {
+"f": "d-4br25z.mp3",
+"d": 3.82,
+"who": "Mei",
+"text": "Archers on the walls. And something moving in the shadows.",
+"emo": "whisper",
+"engine": "chatterbox"
+},
+"rofipv": {
+"f": "d-rofipv.mp3",
+"d": 5.62,
+"who": "Raiko",
+"text": "Right on time. The moon is full, and the emperor gets to watch his last protectors fall.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"c229hd": {
+"f": "d-c229hd.mp3",
+"d": 3.84,
+"who": "Ren",
+"text": "We are not afraid, Your Majesty. We came to bring you home.",
+"emo": "determined",
+"engine": "chatterbox"
+},
+"182unmh": {
+"f": "d-182unmh.mp3",
+"d": 3.07,
+"who": "Ren",
+"text": "My mother...? RAIKO!",
+"emo": "shout",
+"engine": "chatterbox"
+},
+"1d5jgy5": {
+"f": "d-1d5jgy5.mp3",
+"d": 3.89,
+"who": "Mei",
+"text": "He is finished. One arrow. That is all it takes.",
+"emo": "angry",
+"engine": "chatterbox"
+},
+"y3tvt": {
+"f": "d-y3tvt.mp3",
+"d": 5.9,
+"who": "Raiko",
+"text": "Mercy. Just like her. This is not over, boy. The Black Crane always returns.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"joj8jc": {
+"f": "d-joj8jc.mp3",
+"d": 2.47,
+"who": "Ren",
+"text": "Your Majesty. Your throne is waiting.",
+"emo": "smile",
+"engine": "chatterbox"
+},
+"1sut6ij": {
+"f": "d-1sut6ij.mp3",
+"d": 3.7,
+"who": "Emperor",
+"text": "Kaede. Your father would be proud. His watch is finished.",
+"emo": "smile",
+"engine": "chatterbox"
+},
+"1yxtrxk": {
+"f": "d-1yxtrxk.mp3",
+"d": 6.17,
+"who": "Master Ishin",
+"text": "The Black Crane will return, Your Majesty. But today, the Lotus Throne is safe.",
+"emo": "smile",
+"engine": "chatterbox"
+},
+"izznre": {
+"f": "d-izznre.mp3",
+"d": 6.53,
+"who": "Master Ishin",
+"text": "Ren! The lotus does not bloom from anger. It blooms for the ones you protect. Breathe!",
+"emo": "shout",
+"engine": "chatterbox"
+},
+"1a2lzcg": {
+"f": "d-1a2lzcg.mp3",
+"d": 4.15,
+"who": "Ren",
+"text": "Kaede. Bao. Mei. I will not let you fall.",
+"emo": "determined",
+"engine": "chatterbox"
+},
+"a37o41": {
+"f": "d-a37o41.mp3",
+"d": 1.42,
+"who": "Bao",
+"text": "And if they see us?",
+"emo": "whisper",
+"engine": "chatterbox"
+},
+"1y99vjh": {
+"f": "d-1y99vjh.mp3",
+"d": 1.97,
+"who": "Kaede",
+"text": "So much for sneaking.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"1qxumzk": {
+"f": "d-1qxumzk.mp3",
+"d": 1.49,
+"who": "Ren",
+"text": "Who are you?",
+"emo": "shock",
+"engine": "chatterbox"
+},
+"1upg0dt": {
+"f": "d-1upg0dt.mp3",
+"d": 3.14,
+"who": "Mei",
+"text": "I can shoot a plum off your head from fifty paces.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"vr2vwa": {
+"f": "d-vr2vwa.mp3",
+"d": 4.46,
+"who": "Bao",
+"text": "I do not like bridges. Bridges do not like me.",
+"emo": "shock",
+"engine": "chatterbox"
+},
+"27y1uq": {
+"f": "d-27y1uq.mp3",
+"d": 1.37,
+"who": "Bao",
+"text": "I looked down.",
+"emo": "pain",
+"engine": "chatterbox"
+},
+"1apnghx": {
+"f": "d-1apnghx.mp3",
+"d": 1.75,
+"who": "Ren",
+"text": "Where is the emperor?",
+"emo": "determined",
+"engine": "chatterbox"
+},
+"mlsw9i": {
+"f": "d-mlsw9i.mp3",
+"d": 3.48,
+"who": "Kaede",
+"text": "So you are Ren. The boy they found on the temple steps.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"78nji5": {
+"f": "d-78nji5.mp3",
+"d": 4.03,
+"who": "Kaede",
+"text": "Not yet. Master Ishin wants a team? Fine. Try to keep up.",
+"emo": "determined",
+"engine": "chatterbox"
+},
+"13plii9": {
+"f": "d-13plii9.mp3",
+"d": 3.0,
+"who": "Kaede",
+"text": "You have been losing to that post since spring.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"xtzk3z": {
+"f": "d-xtzk3z.mp3",
+"d": 4.49,
+"who": "Master Ishin",
+"text": "Three students. Three different hearts. Good.",
+"emo": "calm",
+"engine": "chatterbox"
+},
+"qtk7fo": {
+"f": "d-qtk7fo.mp3",
+"d": 2.83,
+"who": "Ren",
+"text": "The emperor? Taken? Who could even do that?",
+"emo": "shock",
+"engine": "chatterbox"
+},
+"dxwusj": {
+"f": "d-dxwusj.mp3",
+"d": 1.73,
+"who": "Master Ishin",
+"text": "Starting with ours.",
+"emo": "determined",
+"engine": "chatterbox"
+},
+"gsjbw5": {
+"f": "d-gsjbw5.mp3",
+"d": 3.55,
+"who": "Ren",
+"text": "This temple raised me. You will not touch it.",
+"emo": "angry",
+"engine": "chatterbox"
+},
+"13vaqn9": {
+"f": "d-13vaqn9.mp3",
+"d": 5.57,
+"who": "Master Ishin",
+"text": "You did not fight as three. You fought as one. Remember that feeling.",
+"emo": "smile",
+"engine": "chatterbox"
+},
+"d8ovyy": {
+"f": "d-d8ovyy.mp3",
+"d": 3.31,
+"who": "Ren",
+"text": "Then we leave tonight. We are bringing him home.",
+"emo": "determined",
+"engine": "chatterbox"
+},
+"esroc2": {
+"f": "d-esroc2.mp3",
+"d": 5.28,
+"who": "Fen",
+"text": "This cart carries medicine for three villages. The bandits have robbed it twice.",
+"emo": "sad",
+"engine": "chatterbox"
+},
+"16zfird": {
+"f": "d-16zfird.mp3",
+"d": 5.21,
+"who": "Kaede",
+"text": "Ren. When the green button glows, call us. We strike together, all at once.",
+"emo": "determined",
+"engine": "chatterbox"
+},
+"1pzyin1": {
+"f": "d-1pzyin1.mp3",
+"d": 2.45,
+"who": "Bandit",
+"text": "That cart belongs to the Black Crane now!",
+"emo": "angry",
+"engine": "chatterbox"
+},
+"rw7c6g": {
+"f": "d-rw7c6g.mp3",
+"d": 3.84,
+"who": "Bandit",
+"text": "Nobody crosses the Iron Mask\u2019s road and lives!",
+"emo": "angry",
+"engine": "chatterbox"
+},
+"h2l0wh": {
+"f": "d-h2l0wh.mp3",
+"d": 3.48,
+"who": "Fen",
+"text": "We made it. Three villages will live because of you.",
+"emo": "smile",
+"engine": "chatterbox"
+},
+"1e8vutk": {
+"f": "d-1e8vutk.mp3",
+"d": 7.32,
+"who": "Fen",
+"text": "Two nights ago, I saw a caged carriage go into the bamboo forest. Men in iron masks walked beside it.",
+"emo": "whisper",
+"engine": "chatterbox"
+},
+"177phk0": {
+"f": "d-177phk0.mp3",
+"d": 4.63,
+"who": "Kaede",
+"text": "Lookouts. See that yellow light? That is what they can see.",
+"emo": "whisper",
+"engine": "chatterbox"
+},
+"7mwnml": {
+"f": "d-7mwnml.mp3",
+"d": 4.82,
+"who": "Ox",
+"text": "Little monks. Sneaking through my forest. I will fold you up like paper.",
+"emo": "angry",
+"engine": "chatterbox"
+},
+"nys281": {
+"f": "d-nys281.mp3",
+"d": 5.06,
+"who": "Ox",
+"text": "Too late, monk. The Iron Mask took the emperor to the canyon bridge.",
+"emo": "pain",
+"engine": "chatterbox"
+},
+"1bsist0": {
+"f": "d-1bsist0.mp3",
+"d": 1.97,
+"who": "Ren",
+"text": "Then I will be the first.",
+"emo": "determined",
+"engine": "chatterbox"
+},
+"yjqia8": {
+"f": "d-yjqia8.mp3",
+"d": 4.73,
+"who": "Mei",
+"text": "If you are going after Raiko... I am coming. I have an arrow with his name on it.",
+"emo": "angry",
+"engine": "chatterbox"
+},
+"x9mncd": {
+"f": "d-x9mncd.mp3",
+"d": 3.24,
+"who": "Ren",
+"text": "Then keep joking, Bao. We will be scared together.",
+"emo": "smile",
+"engine": "chatterbox"
+},
+"1hjagso": {
+"f": "d-1hjagso.mp3",
+"d": 4.18,
+"who": "Iron Mask",
+"text": "So. Ishin sends children to die for him now.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"1rg4caz": {
+"f": "d-1rg4caz.mp3",
+"d": 2.23,
+"who": "Ren",
+"text": "Then why are you fighting for the Black Crane?",
+"emo": "angry",
+"engine": "chatterbox"
+},
+"16jjlu1": {
+"f": "d-16jjlu1.mp3",
+"d": 4.92,
+"who": "Kaede",
+"text": "Ren! When he raises his guard, use the Team Strike! Break it!",
+"emo": "shout",
+"engine": "chatterbox"
+},
+"8iaynn": {
+"f": "d-8iaynn.mp3",
+"d": 2.69,
+"who": "Raiko",
+"text": "You always did talk too much, Iron Mask.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"1tqu86j": {
+"f": "d-1tqu86j.mp3",
+"d": 1.73,
+"who": "Ren",
+"text": "You... know me?",
+"emo": "shock",
+"engine": "chatterbox"
+},
+"1xlrdxu": {
+"f": "d-1xlrdxu.mp3",
+"d": 2.3,
+"who": "Mei",
+"text": "The full moon rises tonight.",
+"emo": "whisper",
+"engine": "chatterbox"
+},
+"58efvv": {
+"f": "d-58efvv.mp3",
+"d": 2.95,
+"who": "Ren",
+"text": "Then we go now. All of us.",
+"emo": "determined",
+"engine": "chatterbox"
+},
+"xpvkle": {
+"f": "d-xpvkle.mp3",
+"d": 4.25,
+"who": "Kaede",
+"text": "My father died guarding this palace. Tonight, I finish his watch.",
+"emo": "determined",
+"engine": "chatterbox"
+},
+"bmocnf": {
+"f": "d-bmocnf.mp3",
+"d": 2.11,
+"who": "Ren",
+"text": "Together, then. Like always.",
+"emo": "determined",
+"engine": "chatterbox"
+},
+"4tw2bb": {
+"f": "d-4tw2bb.mp3",
+"d": 2.33,
+"who": "Emperor",
+"text": "Children... do not be afraid for me.",
+"emo": "calm",
+"engine": "chatterbox"
+},
+"xf1ldx": {
+"f": "d-xf1ldx.mp3",
+"d": 3.86,
+"who": "Raiko",
+"text": "Brave words. Your mother said the same, sixteen years ago.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"1oxcyly": {
+"f": "d-1oxcyly.mp3",
+"d": 5.18,
+"who": "Raiko",
+"text": "Those golden eyes... the Lotus. So the legend lives in you.",
+"emo": "pain",
+"engine": "chatterbox"
+},
+"10b6uoe": {
+"f": "d-10b6uoe.mp3",
+"d": 4.25,
+"who": "Ren",
+"text": "Mei. We came here to protect. Not to become him.",
+"emo": "calm",
+"engine": "chatterbox"
+},
+"2lhauo": {
+"f": "d-2lhauo.mp3",
+"d": 3.6,
+"who": "Emperor",
+"text": "Open sky. I had almost forgotten what it looks like.",
+"emo": "smile",
+"engine": "chatterbox"
+},
+"61p7lk": {
+"f": "d-61p7lk.mp3",
+"d": 6.7,
+"who": "Emperor",
+"text": "A temple orphan. A swordswoman. A staff fighter with a big heart. And an archer who chose mercy.",
+"emo": "calm",
+"engine": "chatterbox"
+},
+"q7rslp": {
+"f": "d-q7rslp.mp3",
+"d": 5.74,
+"who": "Emperor",
+"text": "For a hundred years, this kingdom has bowed to the Lotus Throne. Today... the emperor bows to you.",
+"emo": "calm",
+"engine": "chatterbox"
+},
+"1vydnuw": {
+"f": "d-1vydnuw.mp3",
+"d": 3.1,
+"who": "Raiko",
+"text": "Get up, boy. Your mother fought harder than this.",
+"emo": "smirk",
+"engine": "chatterbox"
+},
+"x63960": {
+"f": "d-x63960.mp3",
+"d": 2.35,
+"who": "Ren",
+"text": "The ones I protect...",
+"emo": "pain",
+"engine": "chatterbox"
+},
+"jtltj0": {
+"f": "d-jtltj0.mp3",
+"d": 2.04,
+"who": "Ren",
+"text": "Bloom... Golden Lotus!",
+"emo": "shout",
+"engine": "chatterbox"
+}
+}
+}
