@@ -1,61 +1,48 @@
 {
-"engine": "chatterbox",
+"engine": "elevenlabs",
+"source": "ElevenLabs voice Adam, made by Dilshad on his own account (free plan: not for commercial use)",
 "lines": {
 "intro1": {
-"f": "narr-intro1.mp3",
-"d": 9.41,
-"who": "Monk",
+"f": "el-intro1.mp3",
+"d": 10.34,
 "text": "Listen, child. Long ago, beneath the Thousand Peaks, there was a kingdom called Seiran. A land of temples... rivers... and gentle rain.",
-"emo": "monk",
-"engine": "chatterbox"
-},
-"intro3": {
-"f": "narr-intro3.mp3",
-"d": 8.11,
-"who": "Monk",
-"text": "Then came a night without a moon. The Black Crane Clan rose from the shadows... and the emperor was taken.",
-"emo": "monk",
-"engine": "chatterbox"
-},
-"intro5": {
-"f": "narr-intro5.mp3",
-"d": 11.69,
-"who": "Monk",
-"text": "This is Ren. An orphan, left on the temple steps as a baby. Stubborn. Untested. He does not know it yet... but the lotus sleeps inside him.",
-"emo": "monk",
-"engine": "chatterbox"
-},
-"outro": {
-"f": "narr-outro.mp3",
-"d": 12.94,
-"who": "Monk",
-"text": "And so, the emperor returned to the Lotus Throne. But the Black Crane does not forget... and one of them knows who Ren really is. This story... has only begun.",
-"emo": "monk",
-"engine": "chatterbox"
+"engine": "elevenlabs"
 },
 "intro2": {
-"f": "narr-intro2.mp3",
-"d": 8.57,
-"who": "Monk",
+"f": "el-intro2.mp3",
+"d": 7.99,
 "text": "From the Lotus Throne, its emperor kept the peace. For one hundred years, no blade was drawn in anger.",
-"emo": "monk",
-"engine": "chatterbox"
+"engine": "elevenlabs"
+},
+"intro3": {
+"f": "el-intro3.mp3",
+"d": 8.05,
+"text": "Then came a night without a moon. The Black Crane Clan rose from the shadows... and the emperor was taken.",
+"engine": "elevenlabs"
 },
 "intro4": {
-"f": "narr-intro4.mp3",
-"d": 9.34,
-"who": "Monk",
+"f": "el-intro4.mp3",
+"d": 9.98,
 "text": "The old masters whisper of a legend. When the throne is in danger, the Golden Lotus awakens, in one who would give everything to protect it.",
-"emo": "monk",
-"engine": "chatterbox"
+"engine": "elevenlabs"
+},
+"intro5": {
+"f": "el-intro5.mp3",
+"d": 12.04,
+"text": "This is Ren. An orphan, left on the temple steps as a baby. Stubborn. Untested. He does not know it yet... but the lotus sleeps inside him.",
+"engine": "elevenlabs"
 },
 "intro6": {
-"f": "narr-intro6.mp3",
-"d": 5.28,
-"who": "Monk",
+"f": "el-intro6.mp3",
+"d": 5.64,
 "text": "Find your companions. Cross the mountains. And bring the emperor home.",
-"emo": "monk",
-"engine": "chatterbox"
+"engine": "elevenlabs"
+},
+"outro": {
+"f": "el-outro.mp3",
+"d": 12.49,
+"text": "And so, the emperor returned to the Lotus Throne. But the Black Crane does not forget... and one of them knows who Ren really is. This story... has only begun.",
+"engine": "elevenlabs"
 }
 }
 }
