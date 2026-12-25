@@ -17,8 +17,8 @@ header{text-align:center;margin:4px 0 16px}
 h1{font:clamp(34px,9vw,60px)/.95 'Lilita One',sans-serif;margin:0;color:#ffd24a;text-shadow:0 5px 0 #0006,0 0 30px #ff9a3c55;letter-spacing:.5px}
 h1 span{color:#fff8ec}
 header p{margin:6px auto 0;max-width:30em;color:#d9cfee;font-weight:700;font-size:14px}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,230px));justify-content:center;gap:12px}
-@media(min-width:700px){.games{grid-template-columns:repeat(auto-fit,minmax(230px,300px));gap:18px}}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:460px;margin:0 auto}
+@media(min-width:700px){.games{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;max-width:660px}}
 .game{display:flex;flex-direction:column;background:#fff8ec;color:#1d1838;border-radius:16px;overflow:hidden;text-decoration:none;box-shadow:0 5px 0 #0005,0 12px 28px #0006;transition:transform .2s cubic-bezier(.2,1.4,.4,1)}
 .game:hover,.game:focus-visible{transform:translateY(-4px)}
 .game:focus-visible{outline:3px solid #ffd24a;outline-offset:3px}
