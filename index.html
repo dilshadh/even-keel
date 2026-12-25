@@ -12,26 +12,28 @@
 *{box-sizing:border-box}
 html{background:#14122a}
 body{margin:0;min-height:100dvh;color:#fff8ec;font:16px/1.45 Nunito,system-ui,sans-serif;background:radial-gradient(120% 70% at 50% 0%,#3a2a5e 0%,#1d1838 45%,#14122a 100%);-webkit-tap-highlight-color:transparent}
-main{max-width:980px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom))}
-header{text-align:center;margin:8px 0 26px}
-h1{font:clamp(44px,12vw,72px)/.95 'Lilita One',sans-serif;margin:0;color:#ffd24a;text-shadow:0 5px 0 #0006,0 0 30px #ff9a3c55;letter-spacing:.5px}
+main{max-width:880px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 12px max(20px,env(safe-area-inset-bottom))}
+header{text-align:center;margin:4px 0 16px}
+h1{font:clamp(34px,9vw,60px)/.95 'Lilita One',sans-serif;margin:0;color:#ffd24a;text-shadow:0 5px 0 #0006,0 0 30px #ff9a3c55;letter-spacing:.5px}
 h1 span{color:#fff8ec}
-header p{margin:10px auto 0;max-width:30em;color:#d9cfee;font-weight:700}
-.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
-.game{display:flex;flex-direction:column;background:#fff8ec;color:#1d1838;border-radius:22px;overflow:hidden;text-decoration:none;box-shadow:0 8px 0 #0005,0 18px 40px #0006;transition:transform .2s cubic-bezier(.2,1.4,.4,1)}
+header p{margin:6px auto 0;max-width:30em;color:#d9cfee;font-weight:700;font-size:14px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+@media(min-width:700px){.games{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}}
+.game{display:flex;flex-direction:column;background:#fff8ec;color:#1d1838;border-radius:16px;overflow:hidden;text-decoration:none;box-shadow:0 5px 0 #0005,0 12px 28px #0006;transition:transform .2s cubic-bezier(.2,1.4,.4,1)}
 .game:hover,.game:focus-visible{transform:translateY(-4px)}
 .game:focus-visible{outline:3px solid #ffd24a;outline-offset:3px}
 .game img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#2a2346}
-.info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
-.info h2{font:28px/1 'Lilita One',sans-serif;margin:0;color:#2a2346}
-.info p{margin:0;color:#4a4566;font-size:15px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+.info{padding:10px 10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info h2{font:clamp(19px,5vw,26px)/1 'Lilita One',sans-serif;margin:0;color:#2a2346}
+.info p{margin:0;color:#4a4566;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:none;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+@media(min-width:700px){.tags{display:flex}.info p{font-size:14px}}
 .tags span{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:#efe6ff;color:#4b3a85}
-.play{margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:14px;background:#e2552d;color:#fff;font:22px/1 'Lilita One',sans-serif;box-shadow:0 4px 0 #9a3417}
-.play svg{width:16px;height:16px;fill:#fff}
+.play{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:12px;background:#e2552d;color:#fff;font:19px/1 'Lilita One',sans-serif;box-shadow:0 3px 0 #9a3417}
+.play svg{width:13px;height:13px;fill:#fff}
 .new{position:relative}
-.new::after{content:'New';position:absolute;top:12px;left:12px;background:#ffd24a;color:#2a2346;font:16px/1 'Lilita One',sans-serif;padding:6px 10px;border-radius:999px;box-shadow:0 3px 0 #0004}
-footer{text-align:center;margin-top:30px;color:#bfb4d8;font-size:14px}
+.new::after{content:'New';position:absolute;top:8px;left:8px;background:#ffd24a;color:#2a2346;font:14px/1 'Lilita One',sans-serif;padding:5px 9px;border-radius:999px;box-shadow:0 3px 0 #0004}
+footer{text-align:center;margin-top:20px;color:#bfb4d8;font-size:13px}
 footer a{color:#ffd24a;font-weight:800;text-decoration:none}
 </style>
 </head>
@@ -46,7 +48,7 @@ footer a{color:#ffd24a;font-weight:800;text-decoration:none}
       <img src="img/mountain-temple.jpg" alt="Mountain Temple: Ren with golden eyes in front of a glowing lotus" width="800" height="800">
       <div class="info">
         <h2>Mountain Temple</h2>
-        <p>The emperor has been taken. Gather your team, master the Golden Lotus and bring him home, across five voiced missions.</p>
+        <p>The emperor has been taken. Gather your team, wake the Golden Lotus and bring him home.</p>
         <div class="tags"><span>3D adventure</span><span>Martial arts</span><span>Story</span></div>
         <span class="play"><svg viewBox="0 0 24 24"><path d="M5 3l15 9-15 9z"/></svg>Play</span>
       </div>
@@ -55,7 +57,7 @@ footer a{color:#ffd24a;font-weight:800;text-decoration:none}
       <img src="img/even-keel.jpg" alt="Even Keel: a cargo ship stacked with containers" width="800" height="800">
       <div class="info">
         <h2>Even Keel</h2>
-        <p>Load heavy crates onto the ship without tipping it over. A calm puzzle with a new ship every day.</p>
+        <p>Load the crates without tipping the ship. A new ship every day.</p>
         <div class="tags"><span>Puzzle</span><span>Daily challenge</span><span>Relaxing</span></div>
         <span class="play"><svg viewBox="0 0 24 24"><path d="M5 3l15 9-15 9z"/></svg>Play</span>
       </div>
