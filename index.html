@@ -17,8 +17,8 @@ header{text-align:center;margin:4px 0 16px}
 h1{font:clamp(34px,9vw,60px)/.95 'Lilita One',sans-serif;margin:0;color:#ffd24a;text-shadow:0 5px 0 #0006,0 0 30px #ff9a3c55;letter-spacing:.5px}
 h1 span{color:#fff8ec}
 header p{margin:6px auto 0;max-width:30em;color:#d9cfee;font-weight:700;font-size:14px}
-.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-@media(min-width:700px){.games{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,230px));justify-content:center;gap:12px}
+@media(min-width:700px){.games{grid-template-columns:repeat(auto-fit,minmax(230px,300px));gap:18px}}
 .game{display:flex;flex-direction:column;background:#fff8ec;color:#1d1838;border-radius:16px;overflow:hidden;text-decoration:none;box-shadow:0 5px 0 #0005,0 12px 28px #0006;transition:transform .2s cubic-bezier(.2,1.4,.4,1)}
 .game:hover,.game:focus-visible{transform:translateY(-4px)}
 .game:focus-visible{outline:3px solid #ffd24a;outline-offset:3px}
@@ -31,8 +31,7 @@ header p{margin:6px auto 0;max-width:30em;color:#d9cfee;font-weight:700;font-siz
 .tags span{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:#efe6ff;color:#4b3a85}
 .play{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:12px;background:#e2552d;color:#fff;font:19px/1 'Lilita One',sans-serif;box-shadow:0 3px 0 #9a3417}
 .play svg{width:13px;height:13px;fill:#fff}
-.new{position:relative}
-.new::after{content:'New';position:absolute;top:8px;left:8px;background:#ffd24a;color:#2a2346;font:14px/1 'Lilita One',sans-serif;padding:5px 9px;border-radius:999px;box-shadow:0 3px 0 #0004}
+.badge{align-self:flex-start;background:#ffd24a;color:#2a2346;font:13px/1 'Lilita One',sans-serif;padding:4px 9px;border-radius:999px;box-shadow:0 2px 0 #0003}
 footer{text-align:center;margin-top:20px;color:#bfb4d8;font-size:13px}
 footer a{color:#ffd24a;font-weight:800;text-decoration:none}
 </style>
@@ -44,9 +43,10 @@ footer a{color:#ffd24a;font-weight:800;text-decoration:none}
     <p>Free games for your phone. Tap and play right away, with no download and no sign-up.</p>
   </header>
   <section class="games" aria-label="Games">
-    <a class="game new" href="mountain-temple/">
+    <a class="game" href="mountain-temple/">
       <img src="img/mountain-temple-2.jpg" alt="Mountain Temple: Ren with golden eyes in front of a glowing lotus" width="800" height="800">
       <div class="info">
+        <span class="badge">New</span>
         <h2>Mountain Temple</h2>
         <p>The emperor has been taken. Gather your team, wake the Golden Lotus and bring him home.</p>
         <div class="tags"><span>3D adventure</span><span>Martial arts</span><span>Story</span></div>
