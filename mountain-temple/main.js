@@ -2,8 +2,8 @@
 import * as CORE from './core.js';
 import { THREE, TEST, V3, clamp, lerp, angLerp, scene, camera, renderer, mesh, box, cyl, setTime, followArea, sunLight, burst, slash, stepFx, sparkMat, dustMat, smokeMat, warnMat } from './core.js';
 import { AREAS, village, road, bamboo, canyon, palace, mountains, pathPoint } from './areas.js';
-import { fighter, animate } from './actors.js';
-import { initSound, playMusic, sfxPlay, musicVolume, suspend, loadClip, playClip, stopClip, soundReady, clipLevel, playShout } from './sound.js';
+import { fighter, animate } from './actors.js?v=1798235206';
+import { initSound, playMusic, sfxPlay, musicVolume, suspend, loadClip, playClip, stopClip, soundReady, clipLevel, playShout } from './sound.js?v=1798235206';
 import { NARR } from './narration.js';
 
 // ---------- recorded voices (made by tools/make-voices.py) ----------
@@ -168,7 +168,7 @@ let waits = [];
 const wait = pred => new Promise(res => waits.push({ pred, res }));
 const sleep = s => { const t0 = G.t; return wait(() => G.t - t0 >= s); };
 let talkDone = null;
-function talk(lines) { return new Promise(res => { G.talkWalked = false; G.talkQ = lines; G.talkI = 0; G.talkT = 0; G.prevMode = G.mode === 'talk' ? 'explore' : G.mode; G.mode = 'talk'; talkDone = res; showLine(); }); }
+function talk(lines) { return new Promise(res => { G.talkWalked = false; G.talkMov = 0; G.talkIdle = 0; G.lastOther = null; G.talkQ = lines; G.talkI = 0; G.talkT = 0; G.prevMode = G.mode === 'talk' ? 'explore' : G.mode; G.mode = 'talk'; talkDone = res; showLine(); }); }
 function speakerOf(who) {
   const m = { Ren: hero, Kaede: kaede, Bao: bao, Mei: mei, 'Master Ishin': master, Fen: fen, Emperor: emperor }; if (m[who]) return m[who].root.visible ? m[who] : null;
   const ty = { Raiko: 'captain', 'Iron Mask': 'ironmask', Ox: 'brute', Bandit: 'bandit', Lookout: 'lookout' }[who];
@@ -177,8 +177,13 @@ function speakerOf(who) {
 }
 function showLine() {
   const [who, text, emo = 'n'] = G.talkQ[G.talkI]; E('tWho').textContent = who; E('tText').textContent = text; E('talk').classList.add('on');
-  if (G.speaker) G.speaker.exprUntil = 0;
-  const spk = speakerOf(who); G.speaker = spk; G.lineEst = text.split(/\s+/).length / 2.6 + 0.4;
+  if (G.speaker) { G.speaker.exprUntil = 0; if (G.speaker !== hero) G.lastOther = G.speaker; }
+  const spk = speakerOf(who);
+  // the speaker turns to whoever they are talking to, so the close-up sees their face
+  if (spk && G.prevMode !== 'film') {
+    const other = spk === hero ? (G.lastOther && G.lastOther.root.visible ? G.lastOther : null) : (hero.root.visible ? hero : null);
+    if (other && other.pos.distanceTo(spk.pos) < 10 && !(spk === hero && G.talkWalked)) spk.face = Math.atan2(other.pos.x - spk.pos.x, other.pos.z - spk.pos.z);
+  } G.speaker = spk; G.lineEst = text.split(/\s+/).length / 2.6 + 0.4;
   if (spk) { spk.expr = emo === 'whisper' ? 'whisper' : emo; spk.exprUntil = 1e9; spk.mood = ['angry', 'determined', 'smirk', 'sad', 'calm'].includes(emo) ? emo : 'n'; }
   G.lineEndAt = null; stopClip(); const idx = G.talkI, q = G.talkQ, url = !TEST && soundReady() ? voiceFor(who, text) : null;
   if (url) loadClip(url).then(buf => { if (G.talkQ !== q || G.talkI !== idx || G.mode !== 'talk') return; if (buf) playClip(buf, () => { if (G.talkQ === q && G.talkI === idx) G.lineEndAt = G.t + 0.6; }); else sfxPlay('note' + (COLORS[who] || 72), 0.6); });
@@ -804,11 +809,17 @@ function update(dt, t) {
   if (G.mode === 'talk' && G.speaker) { const F = G.speaker.P.F, lv = TEST || !soundReady() ? 0 : clipLevel(); if (F) F.amp = Math.max(F.amp, lv > 0 ? lv : (!dlgMan.lines[lineId(G.talkQ[G.talkI][0], G.talkQ[G.talkI][1])] && G.talkT < G.lineEst ? 0.25 + 0.25 * Math.abs(Math.sin(G.talkT * 13)) : 0)); }
   // camera
   if (G.reelCam) { G.reelCam(camera, dt); hud(t); return; } // used only by the reel recorder
-  if (G.mode === 'talk' && talkWalk && hero.vel.lengthSq() > 1) G.talkWalked = true;
+  // walking during a talk switches to the follow camera; standing still for a second brings the close-up back
+  if (G.mode === 'talk') {
+    const moving = talkWalk && Math.hypot(move.x, move.z) > 0.35;
+    if (moving) { G.talkMov = (G.talkMov || 0) + dt; G.talkIdle = 0; } else { G.talkIdle = (G.talkIdle || 0) + dt; G.talkMov = 0; }
+    const was = G.talkWalked; G.talkWalked = was ? G.talkIdle < 1.0 : G.talkMov > 0.35;
+    if (was && !G.talkWalked) G.talkCam = null;
+  }
   if (G.mode === 'talk' && G.speaker && G.prevMode !== 'film' && !G.talkWalked) {
     const sp = G.speaker, h = sp.pos.clone().add(V3(0, 1.62 * (sp.o.scale || 1), 0));
-    if (!G.talkCam || G.talkCam.who !== sp || G.talkCam.i !== G.talkI) G.talkCam = { who: sp, i: G.talkI, off: talkCamOffset(sp, h) };
-    const want = h.clone().add(G.talkCam.off);
+    if (!G.talkCam || G.talkCam.who !== sp || G.talkCam.i !== G.talkI) G.talkCam = { who: sp, i: G.talkI, side: talkCamSide(sp, h) };
+    const a = sp.root.rotation.y + G.talkCam.side, want = h.clone().add(V3(Math.sin(a) * 1.75, 0.12, Math.cos(a) * 1.75));
     camera.position.lerp(want, Math.min(1, dt * 4.5)); G.talkLook = (G.talkLook || h.clone()).lerp(h, Math.min(1, dt * 6)); camera.lookAt(G.talkLook);
     sunLight.position.copy(sp.pos).add(V3(-18, 30, -12)); sunLight.target.position.copy(sp.pos); hud(t); return;
   }
@@ -839,16 +850,16 @@ function update(dt, t) {
 }
 
 // pick a close-up spot in front of the speaker that nothing blocks
-function talkCamOffset(sp, h) {
+function talkCamSide(sp, h) {
   const tries = [0.5, -0.5, 0.15, -0.15, 0.85, -0.85].map(x => (G.talkI % 2 ? -x : x));
   const own = o => { for (let p = o; p; p = p.parent) if (p === sp.root || p === hero.root) return true; return false; };
   for (const side of tries) {
     const a = sp.face + side, off = V3(Math.sin(a) * 1.75, 0.12, Math.cos(a) * 1.75), dir = off.clone().normalize();
     ray.set(h, dir); ray.far = 1.95;
     const hit = ray.intersectObjects(scene.children, true).find(x => x.object.visible && x.object.material && !x.object.material.transparent && x.object.material.side !== THREE.BackSide && !own(x.object) && !x.object.isPoints && !x.object.isSprite);
-    if (!hit) return off;
+    if (!hit) return side;
   }
-  const a = sp.face; return V3(Math.sin(a) * 1.6, 0.15, Math.cos(a) * 1.6);
+  return 0;
 }
 // ---------- HUD and minimap ----------
 const mapCv = TEST ? null : $('map'), mc = mapCv && mapCv.getContext('2d');
