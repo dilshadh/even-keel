@@ -911,6 +911,43 @@ function showEnd(n) {
   $('end').classList.add('on');
 }
 
+// ---------- player feedback (site build only: needs window.MT_CONFIG.feedback) ----------
+// Stars and tags go to GoatCounter as anonymous events; a comment goes to the Formspree form if one is set.
+const CFG = (typeof window !== 'undefined' && window.MT_CONFIG) || {};
+const FB_TAGS = ['Loved the story', 'Fun fights', 'Great voices', 'Too hard', 'Controls feel clumsy', 'Want Episode 2'];
+let fb = { stars: 0, tags: new Set(), back: 'title' };
+function track(name) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'mt-' + name, title: 'mt-' + name, event: true }); } catch (e) { } }
+function rated() { try { return localStorage.getItem('mt-rated') === '1'; } catch (e) { return false; } }
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.tm); toast.tm = setTimeout(() => el.classList.remove('on'), 2200); }
+function refreshRate() { const on = !!CFG.feedback && !rated(); $('rateBtn').hidden = !on; $('rateEnd').hidden = !on; }
+function openFeedback(back) {
+  fb = { stars: 0, tags: new Set(), back };
+  const st = $('fbStars'); st.innerHTML = '';
+  for (let k = 1; k <= 5; k++) { const b = document.createElement('button'); b.textContent = '\u2605'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', k + (k > 1 ? ' stars' : ' star')); b.onclick = () => { fb.stars = k; [...st.children].forEach((x, i) => { x.classList.toggle('on', i < k); x.setAttribute('aria-checked', i + 1 === k); }); $('fbSend').disabled = false; sfxPlay('chime'); }; st.appendChild(b); }
+  const ch = $('fbChips'); ch.innerHTML = '';
+  for (const t of FB_TAGS) { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { const on = !fb.tags.has(t); on ? fb.tags.add(t) : fb.tags.delete(t); b.setAttribute('aria-pressed', on); }; ch.appendChild(b); }
+  const tx = $('fbText'); tx.value = ''; tx.hidden = !CFG.formUrl;
+  $('fbSend').disabled = true;
+  $(back).classList.remove('on'); $('fb').classList.add('on');
+}
+function closeFeedback() { $('fb').classList.remove('on'); $(fb.back).classList.add('on'); }
+function sendFeedback() {
+  if (!fb.stars) return;
+  const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  track('feedback-' + fb.stars + '-stars'); for (const t of fb.tags) track('feedback-' + slug(t));
+  const text = CFG.formUrl ? $('fbText').value.trim().slice(0, 500) : '';
+  if (CFG.formUrl) { try { fetch(CFG.formUrl, { method: 'POST', headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ game: 'Mountain Temple', stars: fb.stars, tags: [...fb.tags].join(', '), comment: text, mission: 'unlocked ' + save.unlocked }) }).catch(() => { }); } catch (e) { } }
+  try { localStorage.setItem('mt-rated', '1'); } catch (e) { }
+  refreshRate(); closeFeedback(); toast('Thanks for rating Mountain Temple!');
+}
+if (!TEST) {
+  $('rateBtn').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); initSound(); openFeedback('title'); });
+  $('rateEnd').onclick = () => openFeedback('end');
+  $('fbSend').onclick = sendFeedback; $('fbCancel').onclick = closeFeedback;
+  ['fb', 'fbStars', 'fbChips', 'fbText'].forEach(id => $(id).addEventListener('pointerdown', e => e.stopPropagation()));
+  refreshRate();
+}
+
 // ---------- loop ----------
 let last = performance.now() / 1000, T = 0;
 function frame() {

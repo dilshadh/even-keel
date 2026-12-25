@@ -80,6 +80,23 @@ body.film:after{content:'';position:fixed;left:0;right:0;bottom:0;height:6vh;bac
 .mcard.locked{opacity:.55}
 .link{margin-top:14px;border:0;background:none;color:#fff;font-weight:700;font-size:15px;text-decoration:underline}
 #next{margin-top:18px;font:20px 'Lilita One',sans-serif;border:0;border-radius:14px;padding:12px 22px;background:#fff;color:#1a1220}
+.rateBtn{margin-top:14px;font:18px 'Lilita One',sans-serif;border:0;border-radius:14px;padding:10px 20px;background:#ffffffd9;color:#1a1220;box-shadow:0 4px 0 #0003}
+#fb .card{background:#fff8ec;color:#1a1220;border-radius:20px;padding:20px 18px 16px;width:min(380px,100%);box-shadow:0 10px 0 #0003}
+#fb h2{color:#2a2346;text-shadow:none;margin-bottom:6px}
+#fb p{color:#4a4566;font-size:15px;margin:0 auto 6px}
+#fbStars{display:flex;justify-content:center;gap:4px;margin:6px 0}
+#fbStars button{font-size:40px;line-height:1;background:none;border:0;padding:2px 4px;color:#d8cfe6;cursor:pointer}
+#fbStars button.on{color:#f6b93b;text-shadow:0 2px 0 #b5791a}
+#fbChips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 12px}
+#fbChips button{font:700 14px Nunito,system-ui,sans-serif;min-height:38px;padding:0 12px;border-radius:999px;border:0;background:#efe6ff;color:#4b3a85}
+#fbChips button[aria-pressed=true]{background:#2a2346;color:#fff8ec}
+#fbText{width:100%;font:600 15px/1.4 system-ui,sans-serif;border:2px solid #2a234633;border-radius:10px;padding:8px;resize:none;margin:0 0 10px;user-select:text;-webkit-user-select:text}
+#fb .row{display:flex;gap:10px;justify-content:center}
+#fb .row button{font:20px 'Lilita One',sans-serif;border:0;border-radius:14px;padding:10px 20px;background:#e9e2f3;color:#1a1220}
+#fb .row button.pri{background:#d2452f;color:#fff}
+#fb .row button:disabled{opacity:.45}
+#toast{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);background:#1a1220e6;color:#fff;font-weight:800;padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:30}
+#toast.on{opacity:1}
 </style>
 </head>
 <body>
@@ -105,6 +122,7 @@ body.film:after{content:'';position:fixed;left:0;right:0;bottom:0;height:6vh;bac
   <p>The Lotus Throne. The emperor has been taken. A young temple student must bring him home.</p>
   <div class="go"><svg viewBox="0 0 24 24"><path d="M5 3l15 9-15 9z"/></svg></div>
   <small>Sound on. Left thumb moves. Swipe the right side to look around.</small>
+  <button id="rateBtn" class="rateBtn" hidden>Rate the game</button>
   <small style="opacity:.6;margin-top:6px">Narrator voice: ElevenLabs (elevenlabs.io)</small>
   <a href="../" onpointerdown="event.stopPropagation()" style="margin-top:14px;color:#ffd24a;font-weight:800;text-decoration:none;font-size:14px">More games on Corvyx Play</a>
 </div>
@@ -118,7 +136,19 @@ body.film:after{content:'';position:fixed;left:0;right:0;bottom:0;height:6vh;bac
   <p id="endText"></p>
   <button id="next">Next mission</button>
   <button id="again" class="link">All missions</button>
+  <button id="rateEnd" class="link" hidden>Rate the game</button>
 </div>
+<div class="ov" id="fb"><div class="card">
+  <h2>Rate Mountain Temple</h2>
+  <p>How was it? Tap the stars.</p>
+  <div id="fbStars" role="radiogroup" aria-label="Your rating"></div>
+  <div id="fbChips"></div>
+  <textarea id="fbText" rows="3" maxlength="500" placeholder="Anything else? Please don't write your name, email or other personal details." hidden></textarea>
+  <div class="row"><button id="fbCancel">Not now</button><button class="pri" id="fbSend" disabled>Send</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script>window.MT_CONFIG = { feedback: true, formUrl: 'https://formspree.io/f/xrpkrglv' };</script>
 <script type="module" src="main.js"></script>
 <script data-goatcounter="https://evenkeel.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
