@@ -1,11 +1,11 @@
 // Mountain Temple, Episode 1: five missions. Ren forms a team, learns to fight with them, and wakes the Golden Lotus.
 import * as CORE from './core.js';
 import { THREE, TEST, V3, clamp, lerp, angLerp, scene, camera, renderer, mesh, box, cyl, setTime, followArea, sunLight, burst, slash, stepFx, sparkMat, dustMat, smokeMat, warnMat } from './core.js';
-import { AREAS, village, road, bamboo, canyon, palace, mountains, pathPoint } from './areas.js?v=1798269290';
-import { fighter, animate } from './actors.js?v=1798269290';
-import { initSound, playMusic, sfxPlay, musicVolume, suspend, loadClip, playClip, stopClip, soundReady, clipLevel, playShout } from './sound.js?v=1798269290';
-import { NARR } from './narration.js?v=1798269290';
-import { attachVRM, loadVRM, attachTo, driveVRM, TEX_SLOTS } from './vrm.js?v=1798269290';
+import { AREAS, village, road, bamboo, canyon, palace, mountains, pathPoint } from './areas.js?v=1798270231';
+import { fighter, animate } from './actors.js?v=1798270231';
+import { initSound, playMusic, sfxPlay, musicVolume, suspend, loadClip, playClip, stopClip, soundReady, clipLevel, playShout } from './sound.js?v=1798270231';
+import { NARR } from './narration.js?v=1798270231';
+import { attachVRM, loadVRM, attachTo, driveVRM, TEX_SLOTS } from './vrm.js?v=1798270231';
 
 // ---------- recorded voices (made by tools/make-voices.py) ----------
 let narrMan = { lines: {} }, dlgMan = { lines: {} }, shoutMan = { lines: {} };

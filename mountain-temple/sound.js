@@ -4,6 +4,15 @@ const S = { on: false };
 function rnd(a, b) { return a + Math.random() * (b - a); }
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
+// iPhones only let sound start from a finished tap (touchend or click), not from a finger going down, so the audio is also
+// unlocked on those; and the audio session is set to "playback", so iOS treats the game like a video, not a ringtone sound
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+function unlockAudio() {
+  if (!ctx) initSound(); if (!ctx) return;
+  if (ctx.state !== 'running') ctx.resume().catch(() => { });
+  try { const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0); } catch (e) { }
+}
+if (typeof document !== 'undefined' && document.addEventListener) ['touchend', 'click', 'pointerup', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
 export function initSound() {
   if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -184,7 +193,7 @@ export function sfxPlay(name, vol = 1) { if (typeof window !== 'undefined' && wi
     default: if (name.startsWith('note')) tone(hz(+name.slice(4)), hz(+name.slice(4)) * 0.999, 1.2, 0.12);
   }
 }
-export function suspend(on) { if (ctx) on ? ctx.suspend() : ctx.resume(); }
+export function suspend(on) { if (ctx) on ? ctx.suspend() : ctx.resume().catch(() => { }); }
 
 // ---------- recorded voices ----------
 const clips = new Map();
@@ -198,6 +207,7 @@ let clipSrc = null;
 export function stopClip() { if (clipSrc) { try { clipSrc.onended = null; clipSrc.stop(); } catch (e) { } clipSrc = null; if (musicGain) musicGain.gain.setTargetAtTime(0.8, ctx.currentTime, 0.4); } }
 export function playClip(buf, onEnd, duck = 0.22) {
   stopClip(); if (!ctx || !buf) { onEnd && onEnd(); return; }
+  if (ctx.state !== 'running') ctx.resume().catch(() => { });
   const s = ctx.createBufferSource(), g0 = ctx.createGain(); g0.gain.value = 1.2; s.buffer = buf; s.connect(g0); g0.connect(master);
   if (!analyser) { analyser = ctx.createAnalyser(); analyser.fftSize = 512; levelBuf = new Float32Array(analyser.fftSize); }
   g0.connect(analyser);
