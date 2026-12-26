@@ -11,10 +11,11 @@ export function rng(seed) { let s = seed; return () => (s = (s * 16807) % 214748
 export const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xf2c7a0, 45, 230);
 export const camera = new THREE.PerspectiveCamera(55, 9 / 16, 0.1, 700);
+export const IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 export let renderer = null;
 if (!TEST) {
   renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('cv'), antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IOS ? 1.25 : 1.5));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 }

@@ -1,11 +1,11 @@
 // Mountain Temple, Episode 1: five missions. Ren forms a team, learns to fight with them, and wakes the Golden Lotus.
 import * as CORE from './core.js';
 import { THREE, TEST, V3, clamp, lerp, angLerp, scene, camera, renderer, mesh, box, cyl, setTime, followArea, sunLight, burst, slash, stepFx, sparkMat, dustMat, smokeMat, warnMat } from './core.js';
-import { AREAS, village, road, bamboo, canyon, palace, mountains, pathPoint } from './areas.js?v=1798268105';
-import { fighter, animate } from './actors.js?v=1798268105';
-import { initSound, playMusic, sfxPlay, musicVolume, suspend, loadClip, playClip, stopClip, soundReady, clipLevel, playShout } from './sound.js?v=1798268105';
-import { NARR } from './narration.js?v=1798268105';
-import { attachVRM, loadVRM, attachTo, driveVRM } from './vrm.js?v=1798268105';
+import { AREAS, village, road, bamboo, canyon, palace, mountains, pathPoint } from './areas.js?v=1798269290';
+import { fighter, animate } from './actors.js?v=1798269290';
+import { initSound, playMusic, sfxPlay, musicVolume, suspend, loadClip, playClip, stopClip, soundReady, clipLevel, playShout } from './sound.js?v=1798269290';
+import { NARR } from './narration.js?v=1798269290';
+import { attachVRM, loadVRM, attachTo, driveVRM, TEX_SLOTS } from './vrm.js?v=1798269290';
 
 // ---------- recorded voices (made by tools/make-voices.py) ----------
 let narrMan = { lines: {} }, dlgMan = { lines: {} }, shoutMan = { lines: {} };
@@ -96,11 +96,22 @@ if (!TEST) {
     }));
     // 2. build each character
     const names = Object.keys(CAST); let n = 0;
-    for (const name of names) { const c = CAST[name]; show(0.85 + 0.1 * n / names.length, 'Getting the cast ready… ' + (n + 1) + ' of ' + names.length); const st = await loadVRM(bufs[c.url].slice(0), c); castState[name] = st; if (c.who) attachTo(c.who, st); n++; }
+    const first = {}; // characters made from the same model file share its shapes and pictures
+    for (const name of names) { const c = CAST[name]; show(0.85 + 0.1 * n / names.length, 'Getting the cast ready… ' + (n + 1) + ' of ' + names.length); const st = await loadVRM(bufs[c.url].slice(0), c, first[c.url]); if (!first[c.url]) first[c.url] = st; castState[name] = st; if (c.who) attachTo(c.who, st); n++; await new Promise(r => setTimeout(r, 30)); }
+    for (const k in bufs) delete bufs[k];
     // 3. warm up every character's shaders now, so nobody freezes the game when they first walk on
     show(0.97, 'Almost ready…');
     if (renderer) { const tmp = []; for (const st of Object.values(castState)) if (!st.vrm.scene.parent) { scene.add(st.vrm.scene); tmp.push(st.vrm.scene); }
       try { await (renderer.compileAsync ? renderer.compileAsync(scene, camera) : renderer.compile(scene, camera)); } catch (e) { } tmp.forEach(o => scene.remove(o)); }
+    // once a picture is on the graphics chip, the phone doesn't need its own copy: let it go (iPhones run out of memory otherwise)
+    if (renderer) { const seen = new Set(), drop = t => { const im = t.image; if (!im) return; if (im.close) im.close(); else if (im.getContext) { im.width = im.height = 1; } t.source.data = null; t.onUpdate = null; };
+      const used = new Set(), all = new Set();
+      for (const st of Object.values(castState)) st.vrm.scene.traverse(o => { if (!o.isMesh) return; const vis = o.visible && (!o.parent || o.parent.visible !== false); for (const m of [].concat(o.material)) for (const k of TEX_SLOTS) { const t = m[k]; if (!t) continue; all.add(t); if (vis) used.add(t); } });
+      for (const t of all) { if (seen.has(t)) continue; seen.add(t);
+        if (used.has(t) && !renderer.properties.get(t).__webglTexture && renderer.initTexture) { try { renderer.initTexture(t); } catch (e) { } } // upload now, so nobody's first appearance stalls the game
+        if (!used.has(t) || renderer.properties.get(t).__webglTexture) drop(t); // pictures of hidden parts are never drawn
+        else t.onUpdate = () => setTimeout(() => drop(t), 0); }
+      renderer.domElement.addEventListener('webglcontextrestored', () => location.reload()); }
     show(1, 'Tap to play'); window.__CAST_READY__ = true; document.body.classList.remove('loadingCast');
   })().catch(e => { console.warn('vrm', e); if (vl) vl.textContent = 'The characters could not load. Check your connection and reload.'; });
 }

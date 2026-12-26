@@ -27,12 +27,13 @@ function remapTexture(tex, dark, light, gamma = 1) {
   t.offset.copy(tex.offset); t.repeat.copy(tex.repeat); t.rotation = tex.rotation; t.center.copy(tex.center); t.needsUpdate = true; return t;
 }
 function recolor(scene, rules) {
-  const done = new Set();
+  const done = new Set(), remapped = new Map(); // a picture used by a material and its outline copy is remapped once
   scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) {
     if (!m || done.has(m.uuid)) continue; done.add(m.uuid);
     const r = rules.find(r => r.mat.test(m.name)); if (!r) continue;
-    if (m.map) m.map = remapTexture(m.map, r.dark, r.light, r.gamma);
-    if (m.shadeMultiplyTexture) m.shadeMultiplyTexture = remapTexture(m.shadeMultiplyTexture, r.dark, r.light, r.gamma);
+    const rm = t => { const key = t.uuid + r.dark + ':' + r.light + ':' + (r.gamma || 1); if (!remapped.has(key)) remapped.set(key, remapTexture(t, r.dark, r.light, r.gamma)); return remapped.get(key); };
+    if (m.map) m.map = rm(m.map);
+    if (m.shadeMultiplyTexture) m.shadeMultiplyTexture = rm(m.shadeMultiplyTexture);
     if (!m.map && m.color) m.color.set(r.light);
     // the model's own tints would leak the old colour back in: a coloured shade tint and any glow
     if (m.shadeColorFactor) { const c = m.shadeColorFactor, tinted = Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) > 0.08; if (r.shade) c.set(r.shade); else if (tinted) c.set(m.shadeMultiplyTexture ? new THREE.Color(0.85, 0.85, 0.88) : new THREE.Color(r.dark).lerp(new THREE.Color(r.light), 0.55)); }
@@ -66,11 +67,26 @@ export const PROPS = {
   seal: vrm => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), toon(0x3aa070)); addProp(vrm, 'hips', m, new THREE.Vector3(0.12, -0.12, 0.08), new THREE.Euler(0, 0.4, 0)); },
 };
 
-export async function loadVRM(url, opts = {}) {
+export const TEX_SLOTS = ['map', 'shadeMultiplyTexture', 'normalMap', 'emissiveMap', 'matcapTexture', 'rimMultiplyTexture', 'outlineWidthMultiplyTexture', 'uvAnimationMaskTexture', 'shadingShiftTexture'];
+const meshesOf = sc => { const a = []; sc.traverse(o => { if (o.isMesh) a.push(o); }); return a; };
+// a second character from the same model file reuses the first one's shapes and pictures, so memory holds them once
+function shareWith(scene, src) {
+  const mine = meshesOf(scene), theirs = src.meshes; if (!theirs || mine.length !== theirs.length) return; // the model's own meshes, before any props were added
+  mine.forEach((o, i) => {
+    const t = theirs[i]; if (t.geometry.attributes.position.count !== o.geometry.attributes.position.count) return;
+    if (t.geometry !== o.geometry) { o.geometry.dispose(); o.geometry = t.geometry; }
+    [].concat(o.material).forEach((m, j) => { const orig = src.orig.get(t.uuid + ':' + j); if (!orig) return;
+      for (const k of TEX_SLOTS) if (orig[k] && m[k] && m[k] !== orig[k]) { const old = m[k]; m[k] = orig[k]; old.dispose(); if (old.image && old.image.close) old.image.close(); } });
+  });
+}
+export async function loadVRM(url, opts = {}, share = null) {
   const loader = new GLTFLoader(); loader.register(p => new VRMLoaderPlugin(p));
   const gltf = url instanceof ArrayBuffer ? await loader.parseAsync(url, '') : await loader.loadAsync(url), vrm = gltf.userData.vrm;
   VRMUtils.removeUnnecessaryVertices(gltf.scene); VRMUtils.combineSkeletons(gltf.scene);
   if (vrm.meta && vrm.meta.metaVersion === '0') VRMUtils.rotateVRM0(vrm);
+  if (share) shareWith(vrm.scene, share);
+  const meshes = meshesOf(vrm.scene);
+  const orig = new Map(); meshesOf(vrm.scene).forEach(o => [].concat(o.material).forEach((m, j) => { const r = {}; for (const k of TEX_SLOTS) if (m[k]) r[k] = m[k]; orig.set(o.uuid + ':' + j, r); }));
   vrm.scene.traverse(o => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = true; if (o.isSkinnedMesh) { o.geometry.computeBoundingSphere(); o.boundingSphere = o.geometry.boundingSphere.clone(); o.boundingSphere.radius *= 1.6; } if (opts.hide && opts.hide(o)) o.visible = false; } }); // skinned shadows cost a whole second skinning pass on phones; a soft blob under the feet stands in
   if (opts.recolor && typeof document !== 'undefined' && document.createElement && document.createElement('canvas').getContext) recolor(vrm.scene, opts.recolor);
   // size: the head bone ends up at opts.height metres
@@ -82,7 +98,7 @@ export async function loadVRM(url, opts = {}) {
     legLeft: bone('leftUpperLeg'), legRight: bone('rightUpperLeg'), knLeft: bone('leftLowerLeg'), knRight: bone('rightLowerLeg') };
   B.hips.userData.restY = B.hips.position.y;
   const v0 = vrm.meta && vrm.meta.metaVersion === '0';
-  return { vrm, B, v0, blinkAt: 1 + Math.random() * 3, w: Object.fromEntries(NAMES.map(n => [n, 0])), owner: null };
+  return { vrm, B, v0, orig, meshes, blinkAt: 1 + Math.random() * 3, w: Object.fromEntries(NAMES.map(n => [n, 0])), owner: null };
 }
 // put a loaded character on a fighter (moving it off any fighter it was on before)
 const BLOB_GEO = new THREE.CircleGeometry(0.42, 20), BLOB_MAT = new THREE.MeshBasicMaterial({ color: 0x0a0612, transparent: true, opacity: 0.32, depthWrite: false });
