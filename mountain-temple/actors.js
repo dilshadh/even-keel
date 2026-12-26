@@ -113,7 +113,7 @@ export const EXPR = {
   pain: { ang: -0.35, y: -0.012, lid: 0.3, smile: -0.9, open: 0.25 }, shout: { ang: 0.45, y: -0.01, lid: 0.85, smile: -0.4, open: 0.75 },
   whisper: { ang: 0.1, y: 0, lid: 0.85, smile: 0, open: 0 }, sleep: { ang: -0.1, y: 0, lid: 0.08, smile: 0.2, open: 0 },
 };
-function stateExpr(f, t) {
+export function stateExpr(f, t) {
   if (f.expr && f.exprUntil > t) return f.expr;
   switch (f.state) {
     case 'attack': return f.st < 0.18 ? 'shout' : 'angry';

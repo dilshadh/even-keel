@@ -1,101 +1,101 @@
 {
-"engine": "chatterbox",
-"lines": {
-"ren-atk1": {
-"f": "s-ren-atk1.mp3",
-"d": 0.75,
-"who": "Ren",
-"text": "Hyah!",
-"emo": "shout",
-"engine": "chatterbox"
-},
-"ren-atk3": {
-"f": "s-ren-atk3.mp3",
-"d": 1.1,
-"who": "Ren",
-"text": "Haaa... yah!",
-"emo": "shout",
-"engine": "chatterbox"
-},
-"ren-lotus": {
-"f": "s-ren-lotus.mp3",
-"d": 1.39,
-"who": "Ren",
-"text": "Golden Lotus!",
-"emo": "shout",
-"engine": "chatterbox"
-},
-"kaede-atk": {
-"f": "s-kaede-atk.mp3",
-"d": 0.75,
-"who": "Kaede",
-"text": "Hyah!",
-"emo": "shout",
-"engine": "chatterbox"
-},
-"mei-shot": {
-"f": "s-mei-shot.mp3",
-"d": 0.8,
-"who": "Mei",
-"text": "Got you!",
-"emo": "angry",
-"engine": "chatterbox"
-},
-"raiko-laugh": {
-"f": "s-raiko-laugh.mp3",
-"d": 2.57,
-"who": "Raiko",
-"text": "Ha ha ha ha!",
-"emo": "smirk",
-"engine": "chatterbox"
-},
-"ren-atk2": {
-"f": "s-ren-atk2.mp3",
-"d": 0.75,
-"who": "Ren",
-"text": "Hah!",
-"emo": "shout",
-"engine": "chatterbox"
-},
-"ren-hurt": {
-"f": "s-ren-hurt.mp3",
-"d": 0.65,
-"who": "Ren",
-"text": "Agh!",
-"emo": "pain",
-"engine": "chatterbox"
-},
-"ren-team": {
-"f": "s-ren-team.mp3",
-"d": 1.92,
-"who": "Ren",
-"text": "Now! Together!",
-"emo": "shout",
-"engine": "chatterbox"
-},
-"bao-atk": {
-"f": "s-bao-atk.mp3",
-"d": 0.9,
-"who": "Bao",
-"text": "Hoo-ah!",
-"emo": "shout",
-"engine": "chatterbox"
-},
-"bandit-atk": {
-"f": "s-bandit-atk.mp3",
-"d": 0.9,
-"who": "Bandit",
-"text": "Get him!",
-"emo": "angry",
-"engine": "chatterbox"
-},
-"ox-roar": {
-"f": "s-ox-roar.mp3",
-"d": 1.2,
-"who": "Ox",
-"text": "Raaagh!",
-"emo": "shout",
-"engine": "chatterbox"
-}
-}
+ "engine": "chatterbox",
+ "lines": {
+  "ren-atk1": {
+   "f": "s-ren-atk1.mp3",
+   "d": 0.75,
+   "who": "Ren",
+   "text": "(breathy effort)",
+   "emo": "shout",
+   "engine": "effort-synth"
+  },
+  "ren-atk3": {
+   "f": "s-ren-atk3.mp3",
+   "d": 1.1,
+   "who": "Ren",
+   "text": "(breathy effort)",
+   "emo": "shout",
+   "engine": "effort-synth"
+  },
+  "ren-lotus": {
+   "f": "s-ren-lotus.mp3",
+   "d": 1.39,
+   "who": "Ren",
+   "text": "Golden Lotus!",
+   "emo": "shout",
+   "engine": "chatterbox"
+  },
+  "kaede-atk": {
+   "f": "s-kaede-atk.mp3",
+   "d": 0.75,
+   "who": "Kaede",
+   "text": "(breathy effort)",
+   "emo": "shout",
+   "engine": "effort-synth"
+  },
+  "mei-shot": {
+   "f": "s-mei-shot.mp3",
+   "d": 0.8,
+   "who": "Mei",
+   "text": "Got you!",
+   "emo": "angry",
+   "engine": "chatterbox"
+  },
+  "raiko-laugh": {
+   "f": "s-raiko-laugh.mp3",
+   "d": 2.57,
+   "who": "Raiko",
+   "text": "Ha ha ha ha!",
+   "emo": "smirk",
+   "engine": "chatterbox"
+  },
+  "ren-atk2": {
+   "f": "s-ren-atk2.mp3",
+   "d": 0.75,
+   "who": "Ren",
+   "text": "(breathy effort)",
+   "emo": "shout",
+   "engine": "effort-synth"
+  },
+  "ren-hurt": {
+   "f": "s-ren-hurt.mp3",
+   "d": 0.65,
+   "who": "Ren",
+   "text": "(breathy effort)",
+   "emo": "pain",
+   "engine": "effort-synth"
+  },
+  "ren-team": {
+   "f": "s-ren-team.mp3",
+   "d": 1.92,
+   "who": "Ren",
+   "text": "Now! Together!",
+   "emo": "shout",
+   "engine": "chatterbox"
+  },
+  "bao-atk": {
+   "f": "s-bao-atk.mp3",
+   "d": 0.9,
+   "who": "Bao",
+   "text": "(breathy effort)",
+   "emo": "shout",
+   "engine": "effort-synth"
+  },
+  "bandit-atk": {
+   "f": "s-bandit-atk.mp3",
+   "d": 0.9,
+   "who": "Bandit",
+   "text": "Get him!",
+   "emo": "angry",
+   "engine": "chatterbox"
+  },
+  "ox-roar": {
+   "f": "s-ox-roar.mp3",
+   "d": 1.2,
+   "who": "Ox",
+   "text": "Raaagh!",
+   "emo": "shout",
+   "engine": "chatterbox"
+  }
+ }
 }

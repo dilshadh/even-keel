@@ -97,6 +97,11 @@ body.film:after{content:'';position:fixed;left:0;right:0;bottom:0;height:6vh;bac
 #fb .row button:disabled{opacity:.45}
 #toast{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);background:#1a1220e6;color:#fff;font-weight:800;padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:30}
 #toast.on{opacity:1}
+body.loadingCast #title .go{opacity:.35;filter:grayscale(1)}
+#vrmLoad{font-weight:700}
+#loadBar{width:min(70vw,320px);height:10px;margin:14px auto 4px;border-radius:6px;background:rgba(20,12,30,.35);border:2px solid rgba(255,248,236,.85);overflow:hidden}
+#loadFill{height:100%;width:0;background:linear-gradient(90deg,#ffd24a,#ff9a3a);transition:width .25s}
+body:not(.loadingCast) #loadBar{display:none}
 </style>
 </head>
 <body>
@@ -123,7 +128,10 @@ body.film:after{content:'';position:fixed;left:0;right:0;bottom:0;height:6vh;bac
   <div class="go"><svg viewBox="0 0 24 24"><path d="M5 3l15 9-15 9z"/></svg></div>
   <small>Sound on. Left thumb moves. Swipe the right side to look around.</small>
   <button id="rateBtn" class="rateBtn" hidden>Rate the game</button>
+  <div id="loadBar"><div id="loadFill"></div></div>
+  <small id="vrmLoad" style="opacity:.9">Loading characters…</small>
   <small style="opacity:.6;margin-top:6px">Narrator voice: ElevenLabs (elevenlabs.io)</small>
+  <small style="opacity:.6">Characters built from sample models Seed-san (VirtualCast, Inc.) and pixiv's VRoid samples, VRM Public License.</small>
   <a href="../" onpointerdown="event.stopPropagation()" style="margin-top:14px;color:#ffd24a;font-weight:800;text-decoration:none;font-size:14px">More games on Corvyx Play</a>
 </div>
 <div class="ov" id="menu">
@@ -149,7 +157,7 @@ body.film:after{content:'';position:fixed;left:0;right:0;bottom:0;height:6vh;bac
 <div id="toast"></div>
 
 <script>window.MT_CONFIG = { feedback: true, formUrl: 'https://formspree.io/f/xrpkrglv' };</script>
-<script type="module" src="main.js?v=1798235206"></script>
+<script type="module" src="main.js?v=1798268105"></script>
 <script data-goatcounter="https://evenkeel.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

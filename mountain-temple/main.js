@@ -1,10 +1,11 @@
 // Mountain Temple, Episode 1: five missions. Ren forms a team, learns to fight with them, and wakes the Golden Lotus.
 import * as CORE from './core.js';
 import { THREE, TEST, V3, clamp, lerp, angLerp, scene, camera, renderer, mesh, box, cyl, setTime, followArea, sunLight, burst, slash, stepFx, sparkMat, dustMat, smokeMat, warnMat } from './core.js';
-import { AREAS, village, road, bamboo, canyon, palace, mountains, pathPoint } from './areas.js';
-import { fighter, animate } from './actors.js?v=1798235206';
-import { initSound, playMusic, sfxPlay, musicVolume, suspend, loadClip, playClip, stopClip, soundReady, clipLevel, playShout } from './sound.js?v=1798235206';
-import { NARR } from './narration.js';
+import { AREAS, village, road, bamboo, canyon, palace, mountains, pathPoint } from './areas.js?v=1798268105';
+import { fighter, animate } from './actors.js?v=1798268105';
+import { initSound, playMusic, sfxPlay, musicVolume, suspend, loadClip, playClip, stopClip, soundReady, clipLevel, playShout } from './sound.js?v=1798268105';
+import { NARR } from './narration.js?v=1798268105';
+import { attachVRM, loadVRM, attachTo, driveVRM } from './vrm.js?v=1798268105';
 
 // ---------- recorded voices (made by tools/make-voices.py) ----------
 let narrMan = { lines: {} }, dlgMan = { lines: {} }, shoutMan = { lines: {} };
@@ -31,8 +32,9 @@ const store = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save))
 
 // ---------- areas, colliders ----------
 let AREA = village, solids = village.solids, blockers = village.blockers;
-const ray = new THREE.Raycaster();
+const ray = new THREE.Raycaster(); const hiddenOcc = new Map(); // roofs hidden for the moment because they block the view
 function setArea(A) {
+  for (const o of hiddenOcc.keys()) o.visible = true; hiddenOcc.clear();
   Object.values(AREAS).forEach(a => a.g.visible = a === A);
   AREA = A; solids = A.solids; blockers = A.blockers; mountains.position.copy(A.center); followArea(A.center);
 }
@@ -50,12 +52,64 @@ function pushOut(p, r) {
 
 // ---------- the team ----------
 const hero = fighter({ skin: 0xf3cfae, robe: 0xe8962c, pants: 0x6a3a28, sash: 0xc8342c, hair: 0x1d1620, style: 'spiky', hp: 6 });
+// TEST: detailed anime characters in place of the block fighters (sample models: Seed-san by VirtualCast, Inc.;
+// AvatarSample_A and VRM1_Constraint_Twist_Sample by pixiv Inc. All under the VRM Public License, commercial use allowed)
 const kaede = fighter({ skin: 0xf6d6bc, robe: 0x2f8f86, pants: 0x1f3a45, sash: 0xf1d36a, hair: 0x3a2030, style: 'pony', eyes: 0x5a2a3a });
 const bao = fighter({ skin: 0xd9a57f, robe: 0x5f7a3a, pants: 0x3a3226, sash: 0xb8862c, hair: 0x2a1a1a, style: 'bald', scale: 1.18 });
 const master = fighter({ skin: 0xe2b996, robe: 0x7d7a86, pants: 0x4a4752, sash: 0x3a3742, hair: 0xe6e6ea, style: 'master', scale: 0.95 });
 const fen = fighter({ skin: 0xe0b896, robe: 0x8a6a4a, pants: 0x4a3a2a, sash: 0x3a5a6a, hair: 0x6a6a6a, style: 'merchant' });
 const mei = fighter({ skin: 0xf3d2b6, robe: 0x7a3a5a, pants: 0x3a2a3a, sash: 0xe2b442, hair: 0x1a1218, style: 'mei', eyes: 0x3a2030 });
 const emperor = fighter({ skin: 0xe8c4a2, robe: 0xe2b442, pants: 0x8a2a22, sash: 0x9a2a22, hair: 0x1a1414, style: 'emperor', scale: 1.05 });
+const CAST = {
+  Ren: { who: hero, url: 'models/seed-san.glb', height: 1.62, props: ['bead'],
+    hide: o => (o.parent && o.parent.name === 'robo_arm') || /^(robo_face|glass|backpack_|green_emit|anim_logo)/.test([].concat(o.material)[0].name),
+    recolor: [{ mat: /^huku_bake/, dark: 0x5a2a06, light: 0xf6b04a }] },
+  Kaede: { who: kaede, url: 'models/kaede.glb', height: 1.66, props: ['swords'],
+    recolor: [{ mat: /Hair/, dark: 0x6a7080, light: 0xf2f4f8, gamma: 0.8 }, { mat: /Tops/, dark: 0x082a2c, light: 0x3aa69c }, { mat: /Bottoms/, dark: 0x0a0e12, light: 0x2c343c }] },
+  Mei: { who: mei, url: 'models/mei.glb', height: 1.42, props: ['bow'],
+    recolor: [{ mat: /Tops/, dark: 0x2a0c24, light: 0xb0608e }, { mat: /Bottoms/, dark: 0x5a4a38, light: 0xf0e6d2 }] },
+  Raiko: { who: null, url: 'models/elder.glb', height: 1.62 * 1.12, props: ['mask', 'blade'], maskR: 0.125, maskY: 0.06, maskZ: 0.02,
+    recolor: [{ mat: /Hair/, dark: 0x3a3840, light: 0xd2d0d8, gamma: 0.85 }, { mat: /Tops|Bottoms|Shoes/, dark: 0x0c0a10, light: 0x46424e }, { mat: /EyeIris/, dark: 0x1c2430, light: 0x8a9aae }] },
+  Bao: { who: bao, url: 'models/elder.glb', height: 1.62 * 1.18, wide: 1.12, props: ['topknot', 'prayer', 'staff'], hide: o => /Hair/.test([].concat(o.material)[0].name),
+    recolor: [{ mat: /Tops|Bottoms/, dark: 0x1e2a10, light: 0x7a9a4a }, { mat: /Face_00_SKIN|Body_00_SKIN/, dark: 0x6a4028, light: 0xe6b890 }, { mat: /EyeIris/, dark: 0x2a1a10, light: 0x8a5a30 }] },
+  'Master Ishin': { who: master, url: 'models/seed-san.glb', height: 1.55, props: ['beard', 'cane'],
+    hide: o => (o.parent && (o.parent.name === 'robo_arm' || o.parent.name === 'hair')) || o.name === 'hair_tail' || /^(robo_face|glass|backpack_|green_emit|anim_logo|armgear)/.test([].concat(o.material)[0].name),
+    recolor: [{ mat: /^huku_bake/, dark: 0x2a3040, light: 0x9aa4b8 }] },
+  Emperor: { who: emperor, url: 'models/elder.glb', height: 1.62 * 1.05, props: ['crown', 'seal'],
+    recolor: [{ mat: /Tops/, dark: 0x6a4a14, light: 0xf6ecd0 }, { mat: /Bottoms/, dark: 0x5a3a08, light: 0xe8c060 }, { mat: /EyeIris/, dark: 0x2a1a10, light: 0x8a5a30 }] },
+};
+const castState = {}; window.__CAST__ = CAST; window.__CASTSTATE__ = castState; window.__SYNCRAIKO__ = () => syncRaiko();
+if (!TEST) {
+  for (const c of Object.values(CAST)) if (c.who) c.who.body.traverse(o => { if (o.isMesh) o.visible = false; }); // never show the old block versions
+  const vl = document.getElementById('vrmLoad'), bar = document.getElementById('loadFill'); document.body.classList.add('loadingCast');
+  const show = (k, txt) => { if (bar) bar.style.width = Math.round(k * 100) + '%'; if (vl) vl.textContent = txt; };
+  (async () => {
+    // 1. download each model file once, counting bytes so the bar moves smoothly
+    const urls = [...new Set(Object.values(CAST).map(c => c.url))], got = {}, size = {}, bufs = {};
+    const total = () => Object.values(size).reduce((a, b) => a + b, 0) || 1, done = () => Object.values(got).reduce((a, b) => a + b, 0);
+    await Promise.all(urls.map(async u => {
+      const r = await fetch(u); size[u] = +r.headers.get('content-length') || 8e6; got[u] = 0;
+      if (!r.body || !r.body.getReader) { bufs[u] = await r.arrayBuffer(); got[u] = size[u] = bufs[u].byteLength; return; }
+      const rd = r.body.getReader(), parts = [];
+      for (;;) { const { done: end, value } = await rd.read(); if (end) break; parts.push(value); got[u] += value.length; show(0.85 * Math.min(1, done() / total()), 'Loading characters… ' + Math.round(100 * Math.min(1, done() / total())) + '%'); }
+      const out = new Uint8Array(got[u]); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } bufs[u] = out.buffer; size[u] = got[u];
+    }));
+    // 2. build each character
+    const names = Object.keys(CAST); let n = 0;
+    for (const name of names) { const c = CAST[name]; show(0.85 + 0.1 * n / names.length, 'Getting the cast ready… ' + (n + 1) + ' of ' + names.length); const st = await loadVRM(bufs[c.url].slice(0), c); castState[name] = st; if (c.who) attachTo(c.who, st); n++; }
+    // 3. warm up every character's shaders now, so nobody freezes the game when they first walk on
+    show(0.97, 'Almost ready…');
+    if (renderer) { const tmp = []; for (const st of Object.values(castState)) if (!st.vrm.scene.parent) { scene.add(st.vrm.scene); tmp.push(st.vrm.scene); }
+      try { await (renderer.compileAsync ? renderer.compileAsync(scene, camera) : renderer.compile(scene, camera)); } catch (e) { } tmp.forEach(o => scene.remove(o)); }
+    show(1, 'Tap to play'); window.__CAST_READY__ = true; document.body.classList.remove('loadingCast');
+  })().catch(e => { console.warn('vrm', e); if (vl) vl.textContent = 'The characters could not load. Check your connection and reload.'; });
+}
+// Raiko appears as different fighters over the story (a cutscene figure, then the boss), so his model moves to whichever is on stage
+function syncRaiko() {
+  const st = castState.Raiko; if (!st) return;
+  const on = foes.find(o => o.type === 'captain' && o.root.parent && o.root.visible) || (G.capNpc && G.capNpc.root.parent && G.capNpc.root.visible ? G.capNpc : null);
+  if (on && st.owner !== on) attachTo(on, st);
+}
 { const staff = mesh(cyl(0.035, 0.035, 2.1, 6), 0x7a5a3a, { ink: 1.1 }); staff.rotation.z = Math.PI / 2 - 0.3; staff.position.set(0, -0.5, 0.1); bao.P.shR.add(staff); }
 [kaede.P.shL, kaede.P.shR].forEach(sh => { const b = mesh(box(0.04, 0.5, 0.012), 0xdfe4ee, { ink: 1.12 }); b.position.set(0, -0.78, 0.08); b.rotation.x = 0.3; sh.add(b); });
 const friends = [kaede, bao];
@@ -168,7 +222,7 @@ let waits = [];
 const wait = pred => new Promise(res => waits.push({ pred, res }));
 const sleep = s => { const t0 = G.t; return wait(() => G.t - t0 >= s); };
 let talkDone = null;
-function talk(lines) { return new Promise(res => { G.talkWalked = false; G.talkMov = 0; G.talkIdle = 0; G.lastOther = null; G.talkQ = lines; G.talkI = 0; G.talkT = 0; G.prevMode = G.mode === 'talk' ? 'explore' : G.mode; G.mode = 'talk'; talkDone = res; showLine(); }); }
+function talk(lines) { return new Promise(res => { G.talkWalked = false; G.talkMov = 0; G.talkHold = G.t + 2.0; G.talkIdle = 0; G.lastOther = null; G.talkQ = lines; G.talkI = 0; G.talkT = 0; G.prevMode = G.mode === 'talk' ? 'explore' : G.mode; G.mode = 'talk'; talkDone = res; showLine(); }); }
 function speakerOf(who) {
   const m = { Ren: hero, Kaede: kaede, Bao: bao, Mei: mei, 'Master Ishin': master, Fen: fen, Emperor: emperor }; if (m[who]) return m[who].root.visible ? m[who] : null;
   const ty = { Raiko: 'captain', 'Iron Mask': 'ironmask', Ox: 'brute', Bandit: 'bandit', Lookout: 'lookout' }[who];
@@ -541,7 +595,7 @@ function setBoss(b) { G.boss = b; if (TEST) return; $('boss').classList.toggle('
 
 // ---------- combat ----------
 function canAct(f) { return ['idle', 'walk', 'stance'].includes(f.state); }
-function startAttack(f, len = 0.32, tgt = null) { f.state = 'attack'; f.st = 0; f.atkLen = len; f.hitDone = false; f.lockT = tgt; sfxPlay('swoosh', 0.8); if (f === hero && f.combo % 3 === 2) shoutFor('ren-atk3', 0.5); else if (f === hero && Math.random() < 0.35) shoutFor(Math.random() < 0.5 ? 'ren-atk1' : 'ren-atk2', 0.45); else if (f === kaede && Math.random() < 0.2) shoutFor('kaede-atk', 0.4); else if (f === bao && f.combo % 2 === 0 && Math.random() < 0.3) shoutFor('bao-atk', 0.45); }
+function startAttack(f, len = 0.32, tgt = null) { f.state = 'attack'; f.st = 0; f.atkLen = len; f.hitDone = false; f.lockT = tgt; sfxPlay('swoosh', 0.8); /* short breathy efforts, now and then, not on every swing */ if (f === hero && f.combo % 3 === 2 && Math.random() < 0.6) shoutFor('ren-atk3', 1.4); else if (f === hero && Math.random() < 0.12) shoutFor(Math.random() < 0.5 ? 'ren-atk1' : 'ren-atk2', 1.4); else if (f === kaede && Math.random() < 0.1) shoutFor('kaede-atk', 1.4); else if (f === bao && f.combo % 2 === 0 && Math.random() < 0.15) shoutFor('bao-atk', 1.4); }
 function guarded(target, from) {
   if (target.type === 'brute' && target.state !== 'stun') { const d = from.pos.clone().sub(target.pos).setY(0).normalize(), fwd = V3(Math.sin(target.face), 0, Math.cos(target.face)); return d.dot(fwd) > -0.2; }
   if (target.state === 'guard') { const d = from.pos.clone().sub(target.pos).setY(0).normalize(), fwd = V3(Math.sin(target.face), 0, Math.cos(target.face)); return d.dot(fwd) > -0.2; }
@@ -699,7 +753,7 @@ function meiAI(f, dt) {
 }
 function showCombo() { if (TEST || G.combo < 2) return; const c = $('combo'); c.firstChild.textContent = G.combo; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop', 'on'); }
 let lastShout = -10;
-function shoutFor(name, gap = 0.6) { if (G.t - lastShout < gap || G.mode === 'talk') return; if (TEST) { lastShout = G.t; if (window.__SHOUTLOG__) window.__SHOUTLOG__(name); return; } lastShout = G.t; const e = shoutMan.lines[name]; if (e) playShout('voices/' + e.f); }
+function shoutFor(name, gap = 0.6) { if (G.t - lastShout < gap || G.mode === 'talk') return; if (TEST) { lastShout = G.t; if (window.__SHOUTLOG__) window.__SHOUTLOG__(name); return; } lastShout = G.t; const e = shoutMan.lines[name]; if (e) playShout('voices/' + e.f, /atk|hurt/.test(name) ? 0.55 : 0.9); }
 let lastCall = -10;
 function callout(who, text) { if (G.t - lastCall < 4) return; lastCall = G.t; if (TEST) return; const c = $('call'); c.textContent = who + ': ' + text; c.classList.add('on'); clearTimeout(callout.tm); callout.tm = setTimeout(() => c.classList.remove('on'), 1600); }
 function meiWarn(b) { if (team.includes(mei) && b.target === hero && b.pos.distanceTo(hero.pos) < 4) callout('Mei', b.type === 'ninja' || b.type === 'captain' ? 'Behind you!' : b.type === 'brute' ? 'Big slam, get out!' : 'Watch out, Ren!'); }
@@ -807,26 +861,30 @@ function update(dt, t) {
   stepFx(dt);
   // the speaker's mouth follows their recorded voice (or a gentle pattern when there is no recording)
   if (G.mode === 'talk' && G.speaker) { const F = G.speaker.P.F, lv = TEST || !soundReady() ? 0 : clipLevel(); if (F) F.amp = Math.max(F.amp, lv > 0 ? lv : (!dlgMan.lines[lineId(G.talkQ[G.talkI][0], G.talkQ[G.talkI][1])] && G.talkT < G.lineEst ? 0.25 + 0.25 * Math.abs(Math.sin(G.talkT * 13)) : 0)); }
+  if (!TEST) { syncRaiko(); for (const f of new Set([hero, kaede, mei, bao, master, emperor, ...foes, ...(G.capNpc ? [G.capNpc] : [])])) if (f.vrm && f.root.visible) driveVRM(f, dt, t); }
   // camera
   if (G.reelCam) { G.reelCam(camera, dt); hud(t); return; } // used only by the reel recorder
   // walking during a talk switches to the follow camera; standing still for a second brings the close-up back
   if (G.mode === 'talk') {
-    const moving = talkWalk && Math.hypot(move.x, move.z) > 0.35;
+    const moving = talkWalk && Math.hypot(move.x, move.z) > 0.35 && G.t > (G.talkHold || 0);
     if (moving) { G.talkMov = (G.talkMov || 0) + dt; G.talkIdle = 0; } else { G.talkIdle = (G.talkIdle || 0) + dt; G.talkMov = 0; }
     const was = G.talkWalked; G.talkWalked = was ? G.talkIdle < 1.0 : G.talkMov > 0.35;
     if (was && !G.talkWalked) G.talkCam = null;
   }
   if (G.mode === 'talk' && G.speaker && G.prevMode !== 'film' && !G.talkWalked) {
-    const sp = G.speaker, h = sp.pos.clone().add(V3(0, 1.62 * (sp.o.scale || 1), 0));
-    if (!G.talkCam || G.talkCam.who !== sp || G.talkCam.i !== G.talkI) G.talkCam = { who: sp, i: G.talkI, side: talkCamSide(sp, h) };
-    const a = sp.root.rotation.y + G.talkCam.side, want = h.clone().add(V3(Math.sin(a) * 1.75, 0.12, Math.cos(a) * 1.75));
+    const sp = G.speaker, h = headPos(sp), low = h.y - sp.pos.y < 0.9; // lying down or kneeling
+    let cut = false; if (!G.talkCam || G.talkCam.who !== sp || G.talkCam.i !== G.talkI) { cut = !G.talkCam || G.talkCam.who !== sp; G.talkCam = { who: sp, i: G.talkI, side: low ? pickLowSide(sp, h) : talkCamSide(sp, h) }; }
+    if (!low && G.t - (G.talkCam.chk || 0) > 0.5) { G.talkCam.chk = G.t; const a0 = sp.face + G.talkCam.side; if (bodyBlocks(sp, h.clone().add(V3(Math.sin(a0) * 1.75, 0.12, Math.cos(a0) * 1.75)), h)) G.talkCam.side = talkCamSide(sp, h); }
+    const a = (low ? 0 : sp.face) + G.talkCam.side, lk = low ? Math.max(1, sp.o.scale || 1) : 1, want = h.clone().add(V3(Math.sin(a) * (low ? 2.2 : 1.75) * lk, low ? 1.45 * lk : 0.12, Math.cos(a) * (low ? 2.2 : 1.75) * lk));
+    clearView(want, [h]);
+    if (cut) { camera.position.copy(want); G.talkLook = h.clone(); } // a new speaker is a clean cut, like a film, so the camera never sweeps through people
     camera.position.lerp(want, Math.min(1, dt * 4.5)); G.talkLook = (G.talkLook || h.clone()).lerp(h, Math.min(1, dt * 6)); camera.lookAt(G.talkLook);
     sunLight.position.copy(sp.pos).add(V3(-18, 30, -12)); sunLight.target.position.copy(sp.pos); hud(t); return;
   }
   G.talkLook = null;
   if (G.lotusCam && G.t < G.lotusCam) { // a short close-up of Ren's golden eyes as the lotus wakes
-    const h = hero.pos.clone().add(V3(0, 1.6, 0)), k = 1 - (G.lotusCam - G.t) / 1.3, a = hero.face + 0.35 - k * 0.5;
-    camera.position.lerp(h.clone().add(V3(Math.sin(a) * (1.9 + k * 1.2), 0.1 + k * 0.4, Math.cos(a) * (1.9 + k * 1.2))), Math.min(1, dt * 8)); camera.lookAt(h);
+    const h = headPos(hero), low = h.y - hero.pos.y < 0.9, k = 1 - (G.lotusCam - G.t) / 1.3, a = hero.face + 0.35 - k * 0.5; if (low) h.y += 0.0;
+    camera.position.lerp(h.clone().add(V3(Math.sin(a) * (1.9 + k * 1.2), (low ? 1.2 : 0.1) + k * 0.4, Math.cos(a) * (1.9 + k * 1.2))), Math.min(1, dt * 8)); clearView(camera.position.clone(), [h]); camera.lookAt(h);
     sunLight.position.copy(hero.pos).add(V3(-18, 30, -12)); sunLight.target.position.copy(hero.pos); hud(t); return;
   }
   if (G.mode === 'film' && G.filmCam) { const c = G.filmCam, k = clamp((G.t - c.t0) / c.dur, 0, 1), e = k * k * (3 - 2 * k); camera.position.lerpVectors(c.from, c.to, e); const lk = V3(0, 0, 0).lerpVectors(c.lfrom, c.lto, e); camera.lookAt(lk); sunLight.position.copy(lk).add(V3(-18, 30, -12)); sunLight.target.position.copy(lk); hud(t); return; }
@@ -837,7 +895,7 @@ function update(dt, t) {
   const far = (G.mode === 'fight' ? 1.15 : 1) * (awake.on ? 0.8 : 1), dist = cam.dist * far;
   const off = V3(Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch));
   const head = focus.clone().add(V3(0, 1.3, 0));
-  ray.set(head, off); ray.far = dist; const hit = blockers.length ? ray.intersectObjects(blockers, false)[0] : null;
+  ray.set(head, off); ray.far = dist; const hit = blockers.length ? ray.intersectObjects(blockers, false)[0] : null; { const fwd = head.clone().sub(camera.position).setY(0).normalize(); clearView(camera.position.clone(), [head, head.clone().add(V3(0, 1.2, 0)), focus.clone().add(V3(0, 1.3, 0)), head.clone().addScaledVector(fwd, 5)]); }
   const want = head.clone().addScaledVector(off, hit ? Math.max(1.5, hit.distance - 0.4) : dist);
   camera.position.lerp(want, Math.min(1, dt / Math.max(slowMo, 0.2) * (cam.dragging ? 14 : 5)));
   if (camera.position.y < 0.6 + (AREA.heightAt ? -1 : 0)) camera.position.y = 0.6;
@@ -850,14 +908,49 @@ function update(dt, t) {
 }
 
 // pick a close-up spot in front of the speaker that nothing blocks
+const _hp = V3(0, 0, 0);
+const _box = new THREE.Box3();
+function overhead(o) { if (o.userData.minY === undefined) { _box.setFromObject(o); o.userData.minY = _box.min.y; o.userData.span = _box.max.y - _box.min.y; } return o.userData.minY > 1.7; }
+function clearView(from, targets, nearOnly = 1) { // targets[0..nearOnly-1]: anything in the way is hidden; the rest: only roofs and beams
+  const now = G.t;
+  targets.forEach((tgt, ti) => {
+    const d = tgt.clone().sub(from), L = d.length(); if (L < 0.3) return; ray.set(from, d.normalize()); ray.far = L;
+    for (const x of ray.intersectObject(AREA.g, true)) { let o = x.object; if (o.material && o.material.side === THREE.BackSide && o.parent && o.parent.isMesh) o = o.parent; if (!o.isMesh || !(o.visible || hiddenOcc.has(o))) continue; overhead(o); const ground = o.userData.minY < 0.35 && o.userData.span < 0.7; if (o.userData.minY > 1.7 || (ti < nearOnly && !ground && x.distance < L - 0.4)) { o.visible = false; hiddenOcc.set(o, now); } }
+  });
+  for (const [o, t0] of hiddenOcc) if (now - t0 > 0.6) { o.visible = true; hiddenOcc.delete(o); } // put it back once it has been out of the way for a moment
+}
+function headPos(f) {
+  const h = rawHead(f), dx = h.x - f.pos.x, dz = h.z - f.pos.z; // a head far from its body means a bone we can't trust: fall back to the body
+  if (Math.hypot(dx, dz) > 1.8 * (f.o.scale || 1) || h.y < f.pos.y - 0.3 || h.y > f.pos.y + 2.8 * (f.o.scale || 1)) return f.pos.clone().add(V3(0, f.state === 'down' ? 0.3 : 1.6 * (f.o.scale || 1), 0));
+  return h;
+}
+function rawHead(f) {
+  const b = f.vrm && (f.vrm.vrm.humanoid.getRawBoneNode('head') || (f.vrm.B && f.vrm.B.head)); if (b) { b.updateWorldMatrix(true, false); b.getWorldPosition(_hp); return _hp.clone(); }
+  if (f.P && f.P.head) { f.P.head.getWorldPosition(_hp); return _hp.clone(); }
+  return f.pos.clone().add(V3(0, 1.62 * (f.o.scale || 1), 0));
+}
+// is another character standing between the camera spot and the speaker's face?
+function bodyBlocks(sp, from, to) {
+  const d = to.clone().sub(from), L = d.length(); d.normalize();
+  for (const f of new Set([hero, kaede, bao, mei, master, emperor, ...foes, ...(G.capNpc ? [G.capNpc] : [])])) {
+    if (f === sp || !f.root.visible || !f.root.parent) continue;
+    const c = f.pos.clone().add(V3(0, 0.9, 0)), k = clamp(c.clone().sub(from).dot(d), 0, L), p = from.clone().addScaledVector(d, k);
+    if (Math.hypot(p.x - c.x, p.z - c.z) < 0.5 * (f.o.scale || 1) + 0.12 && p.y < f.pos.y + 1.9 && p.y > f.pos.y - 0.1 && k < L - 0.25) return true;
+  }
+  return false;
+}
+function pickLowSide(sp, h) { // around a speaker on the floor: the first clear spot, looking down at their face
+  for (let i = 0; i < 8; i++) { const k = Math.max(1, sp.o.scale || 1), a = i * Math.PI / 4 + (sp.face || 0) + Math.PI, p = h.clone().add(V3(Math.sin(a) * 2.2 * k, 1.45 * k, Math.cos(a) * 2.2 * k)); if (!bodyBlocks(sp, p, h)) return a; }
+  return (sp.face || 0) + Math.PI;
+}
 function talkCamSide(sp, h) {
   const tries = [0.5, -0.5, 0.15, -0.15, 0.85, -0.85].map(x => (G.talkI % 2 ? -x : x));
   const own = o => { for (let p = o; p; p = p.parent) if (p === sp.root || p === hero.root) return true; return false; };
   for (const side of tries) {
     const a = sp.face + side, off = V3(Math.sin(a) * 1.75, 0.12, Math.cos(a) * 1.75), dir = off.clone().normalize();
     ray.set(h, dir); ray.far = 1.95;
-    const hit = ray.intersectObjects(scene.children, true).find(x => x.object.visible && x.object.material && !x.object.material.transparent && x.object.material.side !== THREE.BackSide && !own(x.object) && !x.object.isPoints && !x.object.isSprite);
-    if (!hit) return side;
+    const hit = ray.intersectObject(AREA.g, true).find(x => x.object.visible && x.object.material && !x.object.material.transparent && x.object.material.side !== THREE.BackSide && !x.object.isPoints && !x.object.isSprite && !hiddenOcc.has(x.object));
+    if (!hit && !bodyBlocks(sp, h.clone().add(off), h)) return side;
   }
   return 0;
 }
@@ -962,16 +1055,24 @@ if (!TEST) {
 
 // ---------- loop ----------
 let last = performance.now() / 1000, T = 0;
+// if frames keep running slow, draw fewer pixels (the picture stays sharp enough on a phone and the game stops stuttering)
+const PR = [1.5, 1.25, 1.0, 0.85]; let prI = 0, slowT = 0, fastT = 0;
+function adapt(ft) {
+  if (!renderer || ft <= 0 || ft > 0.25) return;
+  if (ft > 1 / 42) { slowT += ft; fastT = 0; } else { fastT += ft; slowT = Math.max(0, slowT - ft * 0.5); }
+  if (slowT > 1.5 && prI < PR.length - 1) { prI++; slowT = 0; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PR[prI])); CORE.resize(); }
+  else if (fastT > 8 && prI > 0) { prI--; fastT = 0; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PR[prI])); CORE.resize(); }
+}
 function frame() {
   const now = performance.now() / 1000; const dt = Math.min(0.05, now - last); last = now; T += dt;
   update(dt, T);
-  if (renderer) renderer.render(scene, camera);
+  if (renderer) { renderer.render(scene, camera); adapt(now - (frame.prev || now)); frame.prev = now; }
   if (!TEST) requestAnimationFrame(frame);
 }
 setArea(village); hero.pos.set(0, 0, 44); hero.face = Math.PI; camera.position.set(0, 6.5, 52.5); camera.lookAt(0, 1.1, 44);
 kaede.pos.set(-2.6, 0, 20.4); bao.pos.set(10, 0, 1.8); master.root.visible = false; fen.root.visible = false;
 if (!TEST) {
-  $('title').addEventListener('pointerdown', () => { initSound(); try { speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch (e) { } if (save.seenIntro) { playMusic('village'); showMenu(); } else film(); });
+  $('title').addEventListener('pointerdown', () => { if (!window.__CAST_READY__) return; initSound(); try { speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch (e) { } if (save.seenIntro) { playMusic('village'); showMenu(); } else film(); });
   $('skip').addEventListener('click', () => { RUN++; waits = []; stopClip(); try { speechSynthesis.cancel(); } catch (e) { } document.body.classList.remove('film'); $('sub').classList.remove('on'); save.seenIntro = true; store(); resetActors(); playMusic('village'); showMenu(); });
   $('watch').addEventListener('click', () => film());
   $('again').addEventListener('click', () => showMenu());

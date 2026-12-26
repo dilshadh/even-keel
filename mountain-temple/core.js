@@ -14,8 +14,8 @@ export const camera = new THREE.PerspectiveCamera(55, 9 / 16, 0.1, 700);
 export let renderer = null;
 if (!TEST) {
   renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('cv'), antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 }
 export function resize() {
@@ -74,7 +74,7 @@ const PRESETS = {
   mist:  { top: 0x6f9a7a, mid: 0xc6dcc0, low: 0xa8c4a0, fog: 0xb8d0b0, near: 12, far: 85, hemi: [0xe9f6e0, 0x3a5a3a, 1.25], sun: [0xf0f4d0, 1.5], disk: 0xf4f8e0, diskPos: [-60, 120, -330] },
   dusk:  { top: 0x2a2a5a, mid: 0xc86a5a, low: 0x6a3a5a, fog: 0x8a5a6a, near: 35, far: 200, hemi: [0xffc0a0, 0x3a2a4a, 0.9], sun: [0xff9a6a, 1.8], disk: 0xffb070, diskPos: [-200, 18, -330] },
   dawn:  { top: 0x6a8ac8, mid: 0xffc8b0, low: 0xffe0a8, fog: 0xf6d2b8, near: 45, far: 240, hemi: [0xfff0dc, 0x7a6a8a, 1.2], sun: [0xffd0a0, 2.3], disk: 0xfff4d8, diskPos: [0, 30, -380] },
-  night: { top: 0x0a1030, mid: 0x26305a, low: 0x1a1a3a, fog: 0x1c2244, near: 18, far: 120, hemi: [0x8aa0ff, 0x1a1428, 0.55], sun: [0xa8b8ff, 0.9], disk: 0xe8ecff, diskPos: [120, 110, -330] },
+  night: { top: 0x0a1030, mid: 0x26305a, low: 0x1a1a3a, fog: 0x1c2244, near: 18, far: 120, hemi: [0x9aacff, 0x2a2238, 0.9], sun: [0xb8c4ff, 1.15], disk: 0xe8ecff, diskPos: [120, 110, -330] },
 };
 export let timeOfDay = 'day';
 export function setTime(name) {
