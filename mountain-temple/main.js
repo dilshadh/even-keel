@@ -1,11 +1,12 @@
 // Mountain Temple, Episode 1: five missions. Ren forms a team, learns to fight with them, and wakes the Golden Lotus.
-import * as CORE from './core.js';
-import { THREE, TEST, V3, clamp, lerp, angLerp, scene, camera, renderer, mesh, box, cyl, setTime, followArea, sunLight, burst, slash, stepFx, sparkMat, dustMat, smokeMat, warnMat } from './core.js';
-import { AREAS, village, road, bamboo, canyon, palace, mountains, pathPoint } from './areas.js?v=1798270231';
-import { fighter, animate } from './actors.js?v=1798270231';
-import { initSound, playMusic, sfxPlay, musicVolume, suspend, loadClip, playClip, stopClip, soundReady, clipLevel, playShout } from './sound.js?v=1798270231';
-import { NARR } from './narration.js?v=1798270231';
-import { attachVRM, loadVRM, attachTo, driveVRM, TEX_SLOTS } from './vrm.js?v=1798270231';
+import * as CORE from './core.js?v=1798485033';
+import { THREE, TEST, V3, clamp, lerp, angLerp, scene, camera, renderer, mesh, box, cyl, setTime, followArea, sunLight, burst, slash, stepFx, sparkMat, dustMat, smokeMat, warnMat } from './core.js?v=1798485033';
+import { AREAS, village, road, bamboo, canyon, palace, mountains, pathPoint } from './areas.js?v=1798485033';
+import { fighter, animate } from './actors.js?v=1798485033';
+import { initSound, playMusic, sfxPlay, musicVolume, suspend, loadClip, playClip, stopClip, soundReady, clipLevel, playShout } from './sound.js?v=1798485033';
+import { NARR } from './narration.js?v=1798485033';
+import { attachVRM, loadVRM, attachTo, driveVRM, TEX_SLOTS, outfit, wear, detach } from './vrm.js?v=1798485033';
+import { LOOK } from './look.js?v=1798485033';
 
 // ---------- recorded voices (made by tools/make-voices.py) ----------
 let narrMan = { lines: {} }, dlgMan = { lines: {} }, shoutMan = { lines: {} };
@@ -75,9 +76,28 @@ const CAST = {
   'Master Ishin': { who: master, url: 'models/seed-san.glb', height: 1.55, props: ['beard', 'cane'],
     hide: o => (o.parent && (o.parent.name === 'robo_arm' || o.parent.name === 'hair')) || o.name === 'hair_tail' || /^(robo_face|glass|backpack_|green_emit|anim_logo|armgear)/.test([].concat(o.material)[0].name),
     recolor: [{ mat: /^huku_bake/, dark: 0x2a3040, light: 0x9aa4b8 }] },
+  Fen: { who: fen, url: 'models/seed-san.glb', height: 1.6, props: ['hat'], maxTex: 512,
+    hide: o => (o.parent && o.parent.name === 'robo_arm') || /^(robo_face|glass|backpack_|green_emit|anim_logo|armgear)/.test([].concat(o.material)[0].name),
+    recolor: [{ mat: /^huku_bake/, dark: 0x2a1e10, light: 0xb89868 }, { mat: /^hair/, dark: 0x8a847e, light: 0xd8d2cc, gamma: 0.6 }, { mat: /^body_bake/, region: [0.56, 0, 1, 1], dark: 0x6a5034, light: 0xc8a87c }] },
   Emperor: { who: emperor, url: 'models/elder.glb', height: 1.62 * 1.05, props: ['crown', 'seal'],
     recolor: [{ mat: /Tops/, dark: 0x6a4a14, light: 0xf6ecd0 }, { mat: /Bottoms/, dark: 0x5a3a08, light: 0xe8c060 }, { mat: /EyeIris/, dark: 0x2a1a10, light: 0x8a5a30 }] },
 };
+// the enemy squad: hooded, masked fighters on the lightest model, kept loaded the whole time and handed to whichever
+// enemies are on stage; their clothes change with the kind of enemy (bandits in brown, the Black Crane in black)
+const GRUNT = { url: 'models/seed-san.glb', height: 1.66, props: ['mask', 'hood'], maskColor: 0x1c1a22, hoodColor: 0x1a171f, maskY: 0.06, hoodR: 0.158, hoodY: 0.14, maxTex: 512,
+  hide: o => (o.parent && (o.parent.name === 'robo_arm' || o.parent.name === 'hair')) || o.name === 'hair_tail' || /^(robo_face|glass|backpack_|green_emit|anim_logo|armgear)/.test([].concat(o.material)[0].name),
+  recolor: [{ mat: /^huku_bake/, dark: 0x0c0b10, light: 0x46444e }, { mat: /^body_bake/, region: [0.56, 0, 1, 1], dark: 0x0e0d12, light: 0x3c3a44 }] }; // a full-body suit, not bare legs
+const OUTFITS = { ninja: GRUNT.recolor,
+  bandit: [{ mat: /^huku_bake/, dark: 0x1c120a, light: 0x8a6a48 }, { mat: /^body_bake/, region: [0.56, 0, 1, 1], dark: 0x1a140e, light: 0x5e4a36 }],
+  iron: [{ mat: /^huku_bake/, dark: 0x14161c, light: 0x7c8494 }, { mat: /^body_bake/, region: [0.56, 0, 1, 1], dark: 0x101216, light: 0x4a505c }],
+  shade: [{ mat: /^huku_bake/, dark: 0x140c22, light: 0x6a5a9a }, { mat: /^body_bake/, region: [0.56, 0, 1, 1], dark: 0x120a1e, light: 0x4a3e6e }] };
+const TYPE_OUTFIT = { bandit: 'bandit', archer: 'bandit', lookout: 'bandit', brute: 'bandit', ninja: 'ninja', clone: 'shade', ironmask: 'iron' };
+const squad = []; window.__SQUAD__ = squad; window.__GRUNT__ = { GRUNT, OUTFITS };
+function syncFoes() {
+  for (const st of squad) { const f = st.owner; if (f && (!f.root.parent || !f.root.visible || !foes.includes(f))) detach(st); }
+  for (const f of foes) { if (!TYPE_OUTFIT[f.type] || f.vrm || !f.root.parent || !f.root.visible) continue; const st = squad.find(p => !p.owner); if (!st) break;
+    attachTo(f, st); wear(st.outfits[TYPE_OUTFIT[f.type]]); }
+}
 const castState = {}; window.__CAST__ = CAST; window.__CASTSTATE__ = castState; window.__SYNCRAIKO__ = () => syncRaiko();
 if (!TEST) {
   for (const c of Object.values(CAST)) if (c.who) c.who.body.traverse(o => { if (o.isMesh) o.visible = false; }); // never show the old block versions
@@ -98,10 +118,13 @@ if (!TEST) {
     const names = Object.keys(CAST); let n = 0;
     const first = {}; // characters made from the same model file share its shapes and pictures
     for (const name of names) { const c = CAST[name]; show(0.85 + 0.1 * n / names.length, 'Getting the cast ready… ' + (n + 1) + ' of ' + names.length); const st = await loadVRM(bufs[c.url].slice(0), c, first[c.url]); if (!first[c.url]) first[c.url] = st; castState[name] = st; if (c.who) attachTo(c.who, st); n++; await new Promise(r => setTimeout(r, 30)); }
+    { const N = CORE.TIER === 'low' ? 4 : 6, cache = new Map(), base = first[GRUNT.url];
+      for (let i = 0; i < N; i++) { show(0.95, 'Getting the enemies ready… ' + (i + 1) + ' of ' + N); const st = await loadVRM(bufs[GRUNT.url].slice(0), Object.assign({ cache }, GRUNT), base);
+        st.outfits = {}; for (const k in OUTFITS) st.outfits[k] = outfit(st, OUTFITS[k], cache, GRUNT.maxTex); squad.push(st); await new Promise(r => setTimeout(r, 30)); } }
     for (const k in bufs) delete bufs[k];
     // 3. warm up every character's shaders now, so nobody freezes the game when they first walk on
     show(0.97, 'Almost ready…');
-    if (renderer) { const tmp = []; for (const st of Object.values(castState)) if (!st.vrm.scene.parent) { scene.add(st.vrm.scene); tmp.push(st.vrm.scene); }
+    if (renderer) { const tmp = []; for (const st of [...Object.values(castState), ...squad]) if (!st.vrm.scene.parent) { scene.add(st.vrm.scene); tmp.push(st.vrm.scene); }
       try { await (renderer.compileAsync ? renderer.compileAsync(scene, camera) : renderer.compile(scene, camera)); } catch (e) { } tmp.forEach(o => scene.remove(o)); }
     // once a picture is on the graphics chip, the phone doesn't need its own copy: let it go (iPhones run out of memory otherwise)
     if (renderer) { const seen = new Set(), drop = t => { const im = t.image; if (!im) return; if (im.close) im.close(); else if (im.getContext) { im.width = im.height = 1; } t.source.data = null; t.onUpdate = null; };
@@ -111,12 +134,16 @@ if (!TEST) {
         if (used.has(t) && !renderer.properties.get(t).__webglTexture && renderer.initTexture) { try { renderer.initTexture(t); } catch (e) { } } // upload now, so nobody's first appearance stalls the game
         if (!used.has(t) || renderer.properties.get(t).__webglTexture) drop(t); // pictures of hidden parts are never drawn
         else t.onUpdate = () => setTimeout(() => drop(t), 0); }
+      for (const st of squad) { const ts = new Set(); st.vrm.scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) for (const k of TEX_SLOTS) if (m[k]) ts.add(m[k]); }); for (const k in st.outfits) for (const e of st.outfits[k]) { if (e.map) ts.add(e.map); if (e.shade) ts.add(e.shade); }
+        for (const t of ts) { if (seen.has(t)) continue; seen.add(t); if (!renderer.properties.get(t).__webglTexture && renderer.initTexture) { try { renderer.initTexture(t); } catch (e) { } } if (renderer.properties.get(t).__webglTexture) drop(t); } }
+      for (const t of LOOK.textures) { if (seen.has(t)) continue; seen.add(t); try { renderer.initTexture(t); } catch (e) { } if (renderer.properties.get(t).__webglTexture) drop(t); }
       renderer.domElement.addEventListener('webglcontextrestored', () => location.reload()); }
     show(1, 'Tap to play'); window.__CAST_READY__ = true; document.body.classList.remove('loadingCast');
   })().catch(e => { console.warn('vrm', e); if (vl) vl.textContent = 'The characters could not load. Check your connection and reload.'; });
 }
 // Raiko appears as different fighters over the story (a cutscene figure, then the boss), so his model moves to whichever is on stage
 function syncRaiko() {
+  syncFoes();
   const st = castState.Raiko; if (!st) return;
   const on = foes.find(o => o.type === 'captain' && o.root.parent && o.root.visible) || (G.capNpc && G.capNpc.root.parent && G.capNpc.root.visible ? G.capNpc : null);
   if (on && st.owner !== on) attachTo(on, st);
@@ -869,10 +896,10 @@ function update(dt, t) {
   AREA.anim.forEach(fn => fn(t)); if (AREA === village) village.paper.forEach((l, i) => l.rotation.z = Math.sin(t * 1.5 + i) * 0.15);
   if (false) village.fires.forEach((f, i) => { f.children.forEach((c, k) => { c.scale.y = 0.8 + Math.sin(t * 9 + k + i) * 0.25; }); });
   for (const f of all) animate(f, dt, t);
-  stepFx(dt);
+  stepFx(dt); LOOK.tick(dt, hero.pos); CORE.skyUniforms.uTime.value = LOOK.t.value;
   // the speaker's mouth follows their recorded voice (or a gentle pattern when there is no recording)
   if (G.mode === 'talk' && G.speaker) { const F = G.speaker.P.F, lv = TEST || !soundReady() ? 0 : clipLevel(); if (F) F.amp = Math.max(F.amp, lv > 0 ? lv : (!dlgMan.lines[lineId(G.talkQ[G.talkI][0], G.talkQ[G.talkI][1])] && G.talkT < G.lineEst ? 0.25 + 0.25 * Math.abs(Math.sin(G.talkT * 13)) : 0)); }
-  if (!TEST) { syncRaiko(); for (const f of new Set([hero, kaede, mei, bao, master, emperor, ...foes, ...(G.capNpc ? [G.capNpc] : [])])) if (f.vrm && f.root.visible) driveVRM(f, dt, t); }
+  if (!TEST) { syncRaiko(); for (const f of new Set([hero, kaede, mei, bao, master, fen, emperor, ...foes, ...(G.capNpc ? [G.capNpc] : [])])) if (f.vrm && f.root.visible) driveVRM(f, dt, t); }
   // camera
   if (G.reelCam) { G.reelCam(camera, dt); hud(t); return; } // used only by the reel recorder
   // walking during a talk switches to the follow camera; standing still for a second brings the close-up back
@@ -1072,8 +1099,15 @@ function adapt(ft) {
   if (!renderer || ft <= 0 || ft > 0.25) return;
   if (ft > 1 / 42) { slowT += ft; fastT = 0; } else { fastT += ft; slowT = Math.max(0, slowT - ft * 0.5); }
   if (slowT > 1.5 && prI < PR.length - 1) { prI++; slowT = 0; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PR[prI])); CORE.resize(); }
-  else if (fastT > 8 && prI > 0) { prI--; fastT = 0; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PR[prI])); CORE.resize(); }
+  else if (fastT > 8 && prI > 0 && liteI === 0) { prI--; fastT = 0; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PR[prI])); CORE.resize(); }
+  // still slow at the fewest pixels: thin the grass, then drop it, then drop the sun's shadows (each step only once, and never back)
+  else if (slowT > 3 && prI === PR.length - 1 && liteI < 3) { slowT = 0; liteI++;
+    const grass = []; scene.traverse(o => { if (o.userData && o.userData.grass) grass.push(o); });
+    if (liteI === 1) grass.forEach(m => { m.count = Math.floor(m.count / 2); });
+    else if (liteI === 2) grass.forEach(m => { m.visible = false; m.userData.grass = false; });
+    else { sunLight.castShadow = false; scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); } }
 }
+let liteI = 0;
 function frame() {
   const now = performance.now() / 1000; const dt = Math.min(0.05, now - last); last = now; T += dt;
   update(dt, T);

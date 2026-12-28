@@ -12,12 +12,19 @@ export const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xf2c7a0, 45, 230);
 export const camera = new THREE.PerspectiveCamera(55, 9 / 16, 0.1, 700);
 export const IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+// how much the phone can take: high on computers and strong phones, mid on iPhones (Safari has tight memory) and mid phones, low on older phones
+// ?q=high|mid|low in the address forces one, for testing
+const MOBILE = typeof navigator !== 'undefined' && (/Android|iPhone|iPad|iPod|Mobile/.test(navigator.userAgent || '') || IOS);
+const QQ = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('q') : null;
+const MEM = typeof navigator !== 'undefined' ? navigator.deviceMemory : undefined;
+export const TIER = ['high', 'mid', 'low'].includes(QQ) ? QQ : TEST ? (window.__TIER__ || 'high') : !MOBILE ? 'high' : IOS ? 'mid' : MEM >= 8 ? 'high' : MEM && MEM <= 3 ? 'low' : 'mid';
 export let renderer = null;
 if (!TEST) {
   renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('cv'), antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = TIER === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05; // soft highlights, colours kept true
 }
 export function resize() {
   const w = window.innerWidth, h = window.innerHeight;
@@ -56,15 +63,25 @@ export function instanced(parent, geo, color, list) {
 // ---------- sky and light, with time-of-day presets ----------
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, low: { value: new THREE.Color() } },
+  uniforms: { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, low: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 0.3, -1) }, sunCol: { value: new THREE.Color() }, clouds: { value: TIER === 'low' ? 0 : 1 }, uTime: { value: 0 } },
   vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-  fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 low; varying vec3 p; void main(){ float h = normalize(p).y; vec3 c = h > 0.08 ? mix(mid, top, smoothstep(0.08, 0.6, h)) : mix(low, mid, smoothstep(-0.1, 0.08, h)); gl_FragColor = vec4(c, 1.0); }',
+  fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 low; uniform vec3 sunDir; uniform vec3 sunCol; uniform float clouds; uniform float uTime; varying vec3 p;
+    float hsh(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+    float vn(vec2 q) { vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); return mix(mix(hsh(i), hsh(i + vec2(1.0, 0.0)), f.x), mix(hsh(i + vec2(0.0, 1.0)), hsh(i + vec2(1.0, 1.0)), f.x), f.y); }
+    void main() { vec3 d = normalize(p); float h = d.y;
+      vec3 c = h > 0.08 ? mix(mid, top, smoothstep(0.08, 0.6, h)) : mix(low, mid, smoothstep(-0.1, 0.08, h));
+      float sd = max(dot(d, normalize(sunDir)), 0.0); c += sunCol * (pow(sd, 6.0) * 0.28 + pow(sd, 48.0) * 0.5);
+      if (clouds > 0.0 && h > 0.0) { vec2 q = d.xz / (h + 0.15) * 1.4 + vec2(uTime * 0.006, uTime * 0.002);
+        float n = vn(q) * 0.5 + vn(q * 2.03 + 3.1) * 0.3 + vn(q * 4.1 + 7.7) * 0.2;
+        float cl = smoothstep(0.52, 0.78, n) * smoothstep(0.0, 0.22, h) * clouds;
+        vec3 cc = mix(mid, vec3(1.0), 0.45) + sunCol * pow(sd, 3.0) * 0.35; c = mix(c, cc * (0.9 + n * 0.15), cl * 0.75); }
+      gl_FragColor = vec4(c, 1.0); }`,
 });
 export const sky = new THREE.Mesh(new THREE.SphereGeometry(520, 32, 16), skyMat); sky.renderOrder = -1; scene.add(sky);
 const sunDisk = new THREE.Mesh(new THREE.CircleGeometry(16, 32), new THREE.MeshBasicMaterial({ color: 0xfff1c9, fog: false })); scene.add(sunDisk);
 export const hemi = new THREE.HemisphereLight(0xffe9cf, 0x6a5a7a, 1.15); scene.add(hemi);
 export const sunLight = new THREE.DirectionalLight(0xffd9a8, 2.2);
-sunLight.castShadow = true; sunLight.shadow.mapSize.set(1024, 1024);
+sunLight.castShadow = true; { const sm = TIER === 'high' ? 2048 : TIER === 'mid' ? 1024 : 512; sunLight.shadow.mapSize.set(sm, sm); } sunLight.shadow.radius = 3;
 Object.assign(sunLight.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 120 });
 sunLight.shadow.bias = -0.0008; scene.add(sunLight); scene.add(sunLight.target);
 export const glowMat = new THREE.MeshBasicMaterial({ color: 0xffc46a });
@@ -87,7 +104,10 @@ export function setTime(name) {
   sunDisk.material.color.set(p.disk); sunDisk.position.set(...p.diskPos); sunDisk.scale.setScalar(name === 'night' ? 0.6 : 1); sunDisk.lookAt(0, 0, 0);
   glowMat.color.set(name === 'night' || name === 'dusk' ? 0xffd27a : 0xffc46a);
   sunDisk.position.add(sky.position);
+  skyMat.uniforms.sunDir.value.set(...p.diskPos).normalize(); skyMat.uniforms.sunCol.value.set(p.disk).multiplyScalar(name === 'night' ? 0.25 : name === 'mist' ? 0.4 : 0.9);
+  skyMat.uniforms.clouds.value = TIER === 'low' ? 0 : name === 'night' ? 0.35 : name === 'mist' ? 0.6 : 1;
 }
+export const skyUniforms = skyMat.uniforms;
 setTime('day');
 export function followArea(center) { sky.position.copy(center); sunDisk.position.add(V3(0, 0, 0)); }
 

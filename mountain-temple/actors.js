@@ -1,5 +1,5 @@
 // Mountain Temple characters: low-poly cel-shaded fighters built from simple shapes, with procedural animation.
-import { THREE, V3, lerp, angLerp, scene, mesh, toon, box, cyl } from './core.js';
+import { THREE, V3, lerp, angLerp, scene, mesh, toon, box, cyl } from './core.js?v=1798485033';
 // ---------- characters ----------
 export function fighter(o) {
   // o: { skin, robe, pants, sash, hair, style, scale, eyes }

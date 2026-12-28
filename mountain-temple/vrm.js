@@ -16,22 +16,24 @@ const NAMES = ['happy', 'angry', 'sad', 'relaxed', 'surprised', 'aa', 'blink'];
 
 // ---- recolouring: keep the texture's shading, swap its colours for a dark-to-light ramp ----
 const hex = h => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
-function remapTexture(tex, dark, light, gamma = 1) {
+function remapTexture(tex, dark, light, gamma = 1, maxSize = 0, region = null) {
   const img = tex && tex.image; if (!img || !img.width) return tex;
-  const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const c = cv.getContext('2d'); c.drawImage(img, 0, 0);
+  const k = maxSize && img.width > maxSize ? maxSize / img.width : 1; // enemies are seen from further away, so their pictures can be smaller
+  const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); const c = cv.getContext('2d'); c.drawImage(img, 0, 0, cv.width, cv.height);
   const d = c.getImageData(0, 0, cv.width, cv.height), p = d.data, A = hex(dark), B = hex(light);
-  for (let i = 0; i < p.length; i += 4) { const l = Math.pow((0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) / 255, gamma); p[i] = A[0] + (B[0] - A[0]) * l; p[i + 1] = A[1] + (B[1] - A[1]) * l; p[i + 2] = A[2] + (B[2] - A[2]) * l; }
+  const RW = cv.width, R0 = region ? [region[0] * cv.width, region[1] * cv.height, region[2] * cv.width, region[3] * cv.height] : null; // only part of the picture, e.g. the body but not the face
+  for (let i = 0; i < p.length; i += 4) { if (R0) { const x = (i >> 2) % RW, y = (i >> 2) / RW | 0; if (x < R0[0] || y < R0[1] || x > R0[2] || y > R0[3]) continue; } const l = Math.pow((0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) / 255, gamma); p[i] = A[0] + (B[0] - A[0]) * l; p[i + 1] = A[1] + (B[1] - A[1]) * l; p[i + 2] = A[2] + (B[2] - A[2]) * l; }
   c.putImageData(d, 0, 0);
   // a brand-new texture: a clone would share the original's image with every other material that uses it
   const t = new THREE.CanvasTexture(cv); for (const k of ['flipY', 'colorSpace', 'wrapS', 'wrapT', 'magFilter', 'minFilter', 'channel', 'anisotropy', 'generateMipmaps']) if (k in tex) t[k] = tex[k];
   t.offset.copy(tex.offset); t.repeat.copy(tex.repeat); t.rotation = tex.rotation; t.center.copy(tex.center); t.needsUpdate = true; return t;
 }
-function recolor(scene, rules) {
-  const done = new Set(), remapped = new Map(); // a picture used by a material and its outline copy is remapped once
+function recolor(scene, rules, cache = null, maxSize = 0) {
+  const done = new Set(), remapped = cache || new Map(); // a picture used by a material and its outline copy is remapped once
   scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) {
     if (!m || done.has(m.uuid)) continue; done.add(m.uuid);
     const r = rules.find(r => r.mat.test(m.name)); if (!r) continue;
-    const rm = t => { const key = t.uuid + r.dark + ':' + r.light + ':' + (r.gamma || 1); if (!remapped.has(key)) remapped.set(key, remapTexture(t, r.dark, r.light, r.gamma)); return remapped.get(key); };
+    const rm = t => { const key = t.uuid + r.dark + ':' + r.light + ':' + (r.gamma || 1) + ':' + maxSize + ':' + r.region; if (!remapped.has(key)) remapped.set(key, remapTexture(t, r.dark, r.light, r.gamma, maxSize, r.region)); return remapped.get(key); };
     if (m.map) m.map = rm(m.map);
     if (m.shadeMultiplyTexture) m.shadeMultiplyTexture = rm(m.shadeMultiplyTexture);
     if (!m.map && m.color) m.color.set(r.light);
@@ -55,7 +57,7 @@ export const PROPS = {
   bead: vrm => { const g = new THREE.Group(); for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), toon(i === 3 ? 0xd9a23a : 0x7a4a26)); b.position.set(Math.cos(i / 7 * 6.283) * 0.035, 0, Math.sin(i / 7 * 6.283) * 0.035); g.add(b); } addProp(vrm, 'rightHand', g, new THREE.Vector3(0.05, 0, 0), new THREE.Euler(0, 0, Math.PI / 2)); },
   swords: vrm => { for (const s of [-1, 1]) { const g = new THREE.Group(), blade = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.55, 0.008), toon(0xdfe6ee)), hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.16, 8), toon(0x1a2a30)), guard = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.012, 0.03), toon(0xc8a040)); blade.position.y = 0.36; guard.position.y = 0.085; g.add(blade, hilt, guard); addProp(vrm, 'hips', g, new THREE.Vector3(s * 0.05, 0.08, -0.13), new THREE.Euler(0, 0, s * 0.9)); } },
   bow: vrm => { const g = new THREE.Group(), arc = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.014, 6, 24, Math.PI * 0.85), toon(0xe8d6b0)), str = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 1.0, 4), toon(0xf4f0e6)); arc.rotation.z = Math.PI * 0.575; str.position.x = 0.1; g.add(arc, str); addProp(vrm, 'chest', g, new THREE.Vector3(0.02, -0.08, -0.17), new THREE.Euler(0, 0, 0.45)); },
-  mask: (vrm, o = {}) => { const opts_maskR = o.maskR || 0.1; const m = new THREE.Mesh(new THREE.SphereGeometry(opts_maskR, 20, 10, Math.PI * 0.08, Math.PI * 0.84, Math.PI * 0.5, Math.PI * 0.28), new THREE.MeshToonMaterial({ color: 0xf6f3ec, side: THREE.DoubleSide })); m.scale.set(0.95, 1.05, 0.9); addProp(vrm, 'head', m, new THREE.Vector3(0, o.maskY ?? 0.075, o.maskZ ?? 0.015), new THREE.Euler(0, 0, 0)); },
+  mask: (vrm, o = {}) => { const opts_maskR = o.maskR || 0.1; const m = new THREE.Mesh(new THREE.SphereGeometry(opts_maskR, 20, 10, Math.PI * 0.08, Math.PI * 0.84, Math.PI * 0.5, Math.PI * 0.28), new THREE.MeshToonMaterial({ color: o.maskColor || 0xf6f3ec, side: THREE.DoubleSide })); m.scale.set(0.95, 1.05, 0.9); addProp(vrm, 'head', m, new THREE.Vector3(0, o.maskY ?? 0.075, o.maskZ ?? 0.015), new THREE.Euler(0, 0, 0)); },
   blade: vrm => { const g = new THREE.Group(), blade = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.85, 0.01), toon(0xd8dde6)), hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.2, 8), toon(0x2a1a1a)); blade.position.y = -0.55; hilt.position.y = -0.03; g.add(blade, hilt); addProp(vrm, 'rightHand', g, new THREE.Vector3(-0.05, 0, 0.03), HAND); },
   topknot: vrm => { const g = new THREE.Group(), k = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), toon(0x1a1414)), tie = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.02, 8), toon(0xb8862c)); k.position.y = 0.03; g.add(k, tie); addProp(vrm, 'head', g, new THREE.Vector3(0, 0.2, -0.02), new THREE.Euler(0, 0, 0)); },
   prayer: vrm => { const g = new THREE.Group(); for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, b = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), toon(i % 6 ? 0x5a3420 : 0xc8962c)); b.position.set(Math.sin(a) * 0.17, Math.cos(a) * 0.22, 0); g.add(b); } addProp(vrm, 'chest', g, new THREE.Vector3(0, -0.02, 0.1), new THREE.Euler(0.15, 0, 0.5)); },
@@ -64,6 +66,13 @@ export const PROPS = {
     for (const s of [-1, 1]) { const side = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.22, 0.08), white); side.position.set(s * 0.09, -0.02, -0.02); g.add(side); } addProp(vrm, 'head', g, new THREE.Vector3(0, 0.05, 0), new THREE.Euler(0, 0, 0)); },
   cane: vrm => { const g = new THREE.Group(), stick = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 1.1, 7), toon(0x6a4a2a)), bell = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), toon(0xd8b040)); stick.position.y = -0.45; bell.position.y = 0.12; g.add(stick, bell); addProp(vrm, 'rightHand', g, new THREE.Vector3(-0.04, 0, 0.03), HAND); },
   crown: vrm => { const g = new THREE.Group(), cap = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.16, 16), toon(0xd8b040)), board = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.015, 0.3), toon(0x1a1414)), jade = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), toon(0x3aa070)); board.position.y = 0.09; jade.position.set(0, 0.02, 0.085); g.add(cap, board, jade); addProp(vrm, 'head', g, new THREE.Vector3(0, 0.2, -0.01), new THREE.Euler(0, 0, 0)); },
+  hat: vrm => { const g = new THREE.Group(), straw = new THREE.MeshToonMaterial({ color: 0xc9a864 }), cone = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.13, 20, 1, true), straw); cone.material.side = THREE.DoubleSide; g.add(cone);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.11, 0.035, 16), toon(0x6a3a22)); band.position.y = -0.03; g.add(band); addProp(vrm, 'head', g, new THREE.Vector3(0, 0.29, -0.01), new THREE.Euler(0, 0, 0)); },
+  hood: (vrm, o = {}) => { const c = o.hoodColor || 0x16141c, mat = new THREE.MeshToonMaterial({ color: c }), g = new THREE.Group();
+    const R = o.hoodR || 0.135, cap = new THREE.Mesh(new THREE.SphereGeometry(R, 18, 6, 0, Math.PI * 2, 0, Math.PI * 0.32), mat), sides = new THREE.Mesh(new THREE.SphereGeometry(R, 18, 8, Math.PI * 0.82, Math.PI * 1.36, Math.PI * 0.32, Math.PI * 0.3), mat); // open at the front, so the eyes show
+    sides.material = mat.clone(); sides.material.side = THREE.DoubleSide; [cap, sides].forEach(d => { d.scale.set(1, 1.08, 1.1); g.add(d); });
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.95, R * 1.15, R * 1.3, 14, 1, true, Math.PI * 0.6, Math.PI * 0.8), mat); back.material.side = THREE.DoubleSide; back.position.set(0, -R * 0.75, -R * 0.1); g.add(back);
+    addProp(vrm, 'head', g, new THREE.Vector3(0, o.hoodY ?? 0.07, o.hoodZ ?? -0.01), new THREE.Euler(0, 0, 0)); },
   seal: vrm => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), toon(0x3aa070)); addProp(vrm, 'hips', m, new THREE.Vector3(0.12, -0.12, 0.08), new THREE.Euler(0, 0.4, 0)); },
 };
 
@@ -88,7 +97,7 @@ export async function loadVRM(url, opts = {}, share = null) {
   const meshes = meshesOf(vrm.scene);
   const orig = new Map(); meshesOf(vrm.scene).forEach(o => [].concat(o.material).forEach((m, j) => { const r = {}; for (const k of TEX_SLOTS) if (m[k]) r[k] = m[k]; orig.set(o.uuid + ':' + j, r); }));
   vrm.scene.traverse(o => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = true; if (o.isSkinnedMesh) { o.geometry.computeBoundingSphere(); o.boundingSphere = o.geometry.boundingSphere.clone(); o.boundingSphere.radius *= 1.6; } if (opts.hide && opts.hide(o)) o.visible = false; } }); // skinned shadows cost a whole second skinning pass on phones; a soft blob under the feet stands in
-  if (opts.recolor && typeof document !== 'undefined' && document.createElement && document.createElement('canvas').getContext) recolor(vrm.scene, opts.recolor);
+  if (opts.recolor && typeof document !== 'undefined' && document.createElement && document.createElement('canvas').getContext) recolor(vrm.scene, opts.recolor, opts.cache, opts.maxTex);
   // size: the head bone ends up at opts.height metres
   const head = vrm.humanoid.getNormalizedBoneNode('head'); vrm.scene.updateMatrixWorld(true);
   const hy = new THREE.Vector3().setFromMatrixPosition(head.matrixWorld).y, k = (opts.height || 1.62) / hy; vrm.scene.scale.set(k * (opts.wide || 1), k, k * (opts.wide || 1));
@@ -98,6 +107,7 @@ export async function loadVRM(url, opts = {}, share = null) {
     legLeft: bone('leftUpperLeg'), legRight: bone('rightUpperLeg'), knLeft: bone('leftLowerLeg'), knRight: bone('rightLowerLeg') };
   B.hips.userData.restY = B.hips.position.y;
   const v0 = vrm.meta && vrm.meta.metaVersion === '0';
+  vrm.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) m.toneMapped = false; }); // keep the anime colours exactly as painted
   return { vrm, B, v0, orig, meshes, blinkAt: 1 + Math.random() * 3, w: Object.fromEntries(NAMES.map(n => [n, 0])), owner: null };
 }
 // put a loaded character on a fighter (moving it off any fighter it was on before)
@@ -108,6 +118,15 @@ export function attachTo(f, st) {
   if (!st.blob) { st.blob = new THREE.Mesh(BLOB_GEO, BLOB_MAT); st.blob.rotation.x = -Math.PI / 2; st.blob.position.y = 0.03; st.blob.renderOrder = 1; st.vrm.scene.parent.add(st.blob); } else f.root.add(st.blob);
   f.body.traverse(o => { if (o.isMesh) o.visible = false; });
 }
+// one more set of clothes for a loaded model, made from its original pictures (shared through `cache`, so a whole squad uses one set)
+export function outfit(st, rules, cache, maxSize = 0) {
+  const list = []; st.vrm.scene.traverse(o => { if (!o.isMesh) return; [].concat(o.material).forEach((m, j) => { const r = rules.find(r => r.mat.test(m.name)), org = st.orig.get(o.uuid + ':' + j); if (!r || !org) return;
+    const rm = t => { if (!t) return t; const key = t.uuid + r.dark + ':' + r.light + ':' + (r.gamma || 1) + ':' + maxSize + ':' + r.region; if (!cache.has(key)) cache.set(key, remapTexture(t, r.dark, r.light, r.gamma, maxSize, r.region)); return cache.get(key); };
+    list.push({ m, map: rm(org.map), shade: rm(org.shadeMultiplyTexture) }); }); });
+  return list;
+}
+export function wear(list) { for (const e of list) { if (e.map) e.m.map = e.map; if (e.shade) e.m.shadeMultiplyTexture = e.shade; } }
+export function detach(st) { if (!st.owner) return; const f = st.owner; f.vrm = null; f.body.traverse(o => { if (o.isMesh) o.visible = true; }); if (st.vrm.scene.parent) st.vrm.scene.parent.remove(st.vrm.scene); if (st.blob && st.blob.parent) st.blob.parent.remove(st.blob); st.owner = null; }
 export async function attachVRM(f, url, opts = {}) { const st = await loadVRM(url, opts); attachTo(f, st); return st; }
 
 // VRM0 models are turned 180 degrees to face forward, which flips their bones' x and z axes, so f = -1 for them

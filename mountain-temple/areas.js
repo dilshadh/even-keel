@@ -1,5 +1,6 @@
 // Mountain Temple areas: the village, the mountain road, the bamboo forest and the canyon bridge.
-import { THREE, V3, clamp, rng, scene, mesh, toon, box, cyl, roof, instanced, glowMat, paperMat } from './core.js';
+import { THREE, V3, clamp, rng, scene, toon, box, cyl, glowMat, paperMat } from './core.js?v=1798485033';
+import { emesh as mesh, einstanced as instanced, eroof as roof, surf, rockGeo, DENSITY, pines, puffGeo, stalkGeo, fanGeo, mountainRange, bakeUV, patchGround, grass, fire } from './look.js?v=1798485033';
 
 function makeArea(name, ox, oz, bounds) {
   const g = new THREE.Group(); g.position.set(ox, 0, oz); g.visible = false; scene.add(g);
@@ -35,21 +36,13 @@ export function pathPoint(pts, k) { // k in 0..1 along the polyline, local coord
 
 // distant mountains that move to whichever area is active
 export const mountains = new THREE.Group(); scene.add(mountains);
-{
-  const r = rng(3);
-  for (let i = 0; i < 26; i++) {
-    const a = (i / 26) * Math.PI * 2 + (r() - 0.5) * 0.1, d = 170 + r() * 120, h = 50 + r() * 80, w = 45 + r() * 40;
-    const x = Math.cos(a) * d, z = Math.sin(a) * d;
-    const m = mesh(new THREE.ConeGeometry(w, h, 6), [0x6f7fa0, 0x7d8aa8, 0x64759a][i % 3], { shadow: false }); m.position.set(x, h / 2 - 2, z); m.rotation.y = r() * 3; mountains.add(m);
-    const cap = mesh(new THREE.ConeGeometry(w * 0.3, h * 0.3, 6), 0xf6f2ee, { shadow: false }); cap.position.set(x, h - 2 - h * 0.15 + 0.5, z); cap.rotation.y = m.rotation.y; mountains.add(cap);
-  }
-}
+mountainRange(mountains, 3);
 
 // ================= the village (missions 1 and 5) =================
 export const village = makeArea('village', 0, 0, [-26, 26, -36, 46]);
 {
   const A = village, G = A.g;
-  const ground = mesh(new THREE.PlaneGeometry(400, 400), 0x8fae5a, { shadow: false, receive: true });
+  const ground = mesh(new THREE.PlaneGeometry(400, 400), 0x8fae5a, { shadow: false, receive: true }); ground.userData.grassy = true; patchGround(ground, 7);
   ground.rotation.x = -Math.PI / 2; G.add(ground);
   function flat(w, d, x, z, color, y = 0.02) { const m = mesh(new THREE.PlaneGeometry(w, d), color, { shadow: false, receive: true }); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); G.add(m); return m; }
   flat(4.2, 86, 0, 4, 0xd8c39a);           // main stone path
@@ -77,7 +70,7 @@ export const village = makeArea('village', 0, 0, [-26, 26, -36, 46]);
     .forEach(([x, z, w, d], i) => house(x, z, w, d, x < 0 ? Math.PI / 2 : -Math.PI / 2, [0xf3e6cf, 0xefdcc0, 0xf6ead6][i % 3], [0x4a5a78, 0x8a3b30, 0x3f5f55][i % 3]));
   // well
   { const w = mesh(cyl(0.9, 1, 0.9, 16), 0x9a9086, { ink: 1.04 }); w.position.set(-2.8, 0.45, 18); G.add(w);
-    const water = mesh(new THREE.CircleGeometry(0.75, 16), 0x4a7fa8, { shadow: false }); water.rotation.x = -Math.PI / 2; water.position.set(-2.8, 0.85, 18); G.add(water);
+    const water = mesh(new THREE.CircleGeometry(0.75, 16), new THREE.MeshStandardMaterial({ color: 0x2f5f80, roughness: 0.12, metalness: 0.2 }), { shadow: false }); water.rotation.x = -Math.PI / 2; water.position.set(-2.8, 0.85, 18); G.add(water);
     [-0.8, 0.8].forEach(s => { const p = mesh(box(0.15, 1.8, 0.15), 0x6a4a3a); p.position.set(-2.8 + s, 1.3, 18); G.add(p); });
     const r = roof(2, 1.2, 0.6, 0x8a3b30); r.position.set(-2.8, 2.2, 18); G.add(r); A.solid(-2.8, 18, 2.1, 2.1); }
   // training posts in the yard
@@ -95,14 +88,13 @@ export const village = makeArea('village', 0, 0, [-26, 26, -36, 46]);
 
   // trees, drawn as instanced meshes so phones stay fast
   {
-    const pines = [], blossoms = [];
+    const pines_ = [], blossoms = [];
     const r = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
-    for (let i = 0; i < 70; i++) { const side = i % 2 ? 1 : -1, x = side * (20 + r() * 25), z = 50 - r() * 110; pines.push([x, 0, z, 0.8 + r() * 0.8]); }
+    for (let i = 0; i < 70; i++) { const side = i % 2 ? 1 : -1, x = side * (20 + r() * 25), z = 50 - r() * 110; pines_.push([x, 0, z, 0.8 + r() * 0.8]); }
     [[-5.5, 30], [5.5, 22], [-5, 10], [6, -2], [-5.5, -14], [5.5, -18], [-12, 30], [13, 6]].forEach(([x, z]) => { blossoms.push([x, 0, z, 0.9 + r() * 0.3, r() * 6]); A.solid(x, z, 0.8, 0.8); });
-    instanced(G, cyl(0.18, 0.28, 2, 6), 0x5a3d2e, pines.map(p => [p[0], p[3], p[2], p[3]]));
-    [[2.2, 2.4, 2.2], [1.7, 2, 3.4], [1.1, 1.6, 4.5]].forEach(([rad, h, y]) => instanced(G, new THREE.ConeGeometry(rad, h, 7), 0x2f5d45, pines.map(p => [p[0], y * p[3], p[2], p[3]])));
+    pines(G, pines_);
     instanced(G, cyl(0.14, 0.22, 2.2, 6), 0x5a3d2e, blossoms.map(b => [b[0], 1.1 * b[3], b[2], b[3]]));
-    const puff = new THREE.IcosahedronGeometry(0.9, 0);
+    const puff = puffGeo(4);
     [[0, 2.6, 0], [0.7, 2.3, 0.3], [-0.6, 2.4, -0.4], [0.2, 3.1, -0.3], [-0.3, 2.2, 0.6]].forEach(([dx, y, dz], k) => instanced(G, puff, k % 2 ? 0xf7b8c8 : 0xf39ab5, blossoms.map(b => [b[0] + dx * b[3], y * b[3], b[2] + dz * b[3], b[3] * (0.8 + k * 0.08), b[4] + k])));
   }
   // ---------- temple wall, gate and hall ----------
@@ -141,7 +133,7 @@ export const village = makeArea('village', 0, 0, [-26, 26, -36, 46]);
   // fires for the night raid, hidden until mission 5
   A.fires = [[-8, 6], [9, -10], [8.5, 33]].map(([x, z]) => {
     const f = new THREE.Group(); f.position.set(x, 3.2, z); f.visible = false;
-    for (let i = 0; i < 5; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.5 + Math.random() * 0.4, 1.6 + Math.random(), 6), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xff8a2a : 0xffc24a, transparent: true, opacity: 0.85 })); c.position.set((Math.random() - 0.5) * 2.4, 0.6, (Math.random() - 0.5) * 2); f.add(c); }
+    fire(f, 1.3, { light: true, seed: x });
     G.add(f); return f;
   });
 }
@@ -152,22 +144,21 @@ export const road = makeArea('road', 420, 0, [-40, 40, -70, 60]);
   const A = road, G = A.g;
   const pts = A.path = [[0, 46], [5, 30], [-4, 14], [5, -2], [-3, -18], [4, -34], [0, -52], [0, -62]];
   A.constrain = corridor(A, pts, 4.6);
-  const ground = mesh(new THREE.PlaneGeometry(120, 160), 0x9aa56a, { shadow: false, receive: true }); ground.rotation.x = -Math.PI / 2; G.add(ground);
+  const ground = mesh(new THREE.PlaneGeometry(120, 160), 0x9aa56a, { shadow: false, receive: true }); ground.userData.grassy = true; patchGround(ground, 39); ground.rotation.x = -Math.PI / 2; G.add(ground);
   ribbon(G, pts, 4.4, 0xcbb28a);
   const r = rng(11);
   // cliff wall on the east, drop on the west
   for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 4; k++) {
     const f = (k + r()) / 4, x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, z = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f;
-    const h = 6 + r() * 9, rock = mesh(new THREE.DodecahedronGeometry(1, 0), [0x8b8479, 0x9a9184, 0x7d766c][k % 3], { ink: 1.02 });
+    const h = 6 + r() * 9, rock = mesh(rockGeo(k), [0x8b8479, 0x9a9184, 0x7d766c][k % 3], { kind: 'rock' });
     rock.scale.set(3 + r() * 2, h, 3 + r() * 2); rock.position.set(x + 8.5 + r() * 2, h * 0.45, z); rock.rotation.y = r() * 3; G.add(rock); A.blockers.push(rock);
-    const b = mesh(new THREE.DodecahedronGeometry(0.6 + r() * 0.4, 0), 0x8b8479, { ink: 1.04 }); b.position.set(x - 5.6, 0.4, z); G.add(b);
+    const b = mesh(rockGeo(k + 1), 0x8b8479, { kind: 'rock' }); b.scale.setScalar(0.6 + r() * 0.4); b.position.set(x - 5.6, 0.3, z); G.add(b);
   }
-  const abyss = mesh(new THREE.PlaneGeometry(200, 200), 0x6a7a98, { shadow: false }); abyss.rotation.x = -Math.PI / 2; abyss.position.set(-110, -30, 0); G.add(abyss);
+  const abyss = mesh(new THREE.PlaneGeometry(200, 200), 0x6a7a98, { shadow: false, kind: 'rock' }); abyss.rotation.x = -Math.PI / 2; abyss.position.set(-110, -30, 0); G.add(abyss);
   const edge = mesh(box(4, 30, 160), 0x7d766c, { shadow: false }); edge.position.set(-22, -15, 0); G.add(edge);
   ground.scale.x = 0.55; ground.position.x = 14;
-  const pines = []; for (let i = 0; i < 40; i++) pines.push([14 + r() * 30, 0, 55 - r() * 120, 0.8 + r() * 0.8]);
-  instanced(G, cyl(0.18, 0.28, 2, 6), 0x5a3d2e, pines.map(p => [p[0], p[3], p[2], p[3]]));
-  [[2.2, 2.4, 2.2], [1.7, 2, 3.4], [1.1, 1.6, 4.5]].forEach(([rad, h, y]) => instanced(G, new THREE.ConeGeometry(rad, h, 7), 0x2f5d45, pines.map(p => [p[0], y * p[3], p[2], p[3]])));
+  const pines_ = []; for (let i = 0; i < 40; i++) pines_.push([14 + r() * 30, 0, 55 - r() * 120, 0.8 + r() * 0.8]);
+  pines(G, pines_);
   // the merchant's cart
   const cart = A.cart = new THREE.Group();
   const bed = mesh(box(1.6, 0.5, 2.6), 0x8a5a3a, { ink: 1.03 }); bed.position.y = 0.8; cart.add(bed);
@@ -188,14 +179,14 @@ export const bamboo = makeArea('bamboo', -420, 0, [-40, 40, -70, 60]);
   const pts = A.path = [[0, 44], [-6, 28], [4, 14], [-4, -2], [3, -18], [-2, -30], [0, -40]];
   const clearing = [0, -47, 10];
   A.constrain = corridor(A, pts, 3.6, [clearing]);
-  const ground = mesh(new THREE.PlaneGeometry(120, 160), 0x4f7a3f, { shadow: false, receive: true }); ground.rotation.x = -Math.PI / 2; G.add(ground);
-  ribbon(G, pts, 3.4, 0x8a7a52);
+  const ground = mesh(new THREE.PlaneGeometry(120, 160), 0x4f7a3f, { shadow: false, receive: true }); ground.userData.grassy = true; patchGround(ground, 30); ground.rotation.x = -Math.PI / 2; G.add(ground);
+  ribbon(G, pts, 3.4, 0x9a8a62);
   const cl = mesh(new THREE.CircleGeometry(10, 24), 0x7f8a56, { shadow: false, receive: true }); cl.rotation.x = -Math.PI / 2; cl.position.set(0, 0.025, -47); G.add(cl);
   const r = rng(5), stalks = [], leaves = [];
   const near = (x, z) => { for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz, k = clamp(((x - ax) * dx + (z - az) * dz) / L, 0, 1); if (Math.hypot(x - ax - dx * k, z - az - dz * k) < 4.6) return true; } return Math.hypot(x, z + 47) < 11; };
-  for (let i = 0; i < 900; i++) { const x = (r() - 0.5) * 70, z = 55 - r() * 120; if (near(x, z)) continue; const h = 9 + r() * 5; stalks.push([x, h / 2, z, 1, r() * 6, h]); leaves.push([x + (r() - 0.5), h - 0.5, z + (r() - 0.5), 1.4 + r() * 0.6, r() * 6]); }
-  instanced(G, cyl(0.09, 0.11, 1, 6), 0x8fc05a, stalks);
-  instanced(G, new THREE.ConeGeometry(1, 2.4, 6), 0x4f8f3a, leaves);
+  for (let i = 0; i < 900; i++) { if (r() > DENSITY) { r(); r(); continue; } const x = (r() - 0.5) * 70, z = 55 - r() * 120; if (near(x, z)) continue; const h = 9 + r() * 5; stalks.push([x, h / 2, z, 1, r() * 6, h]); leaves.push([x + (r() - 0.5), h - 0.5, z + (r() - 0.5), 1.4 + r() * 0.6, r() * 6]); }
+  instanced(G, stalkGeo(), surf(0x8fc05a, 'bamboo'), stalks, { jitter: 0.18 });
+  instanced(G, fanGeo(), surf(0x4f8f3a, 'leaf'), leaves, { jitter: 0.3 });
   // lantern posts along the path
   for (let i = 1; i < pts.length - 1; i++) { const [x, z] = pts[i]; const lp = mesh(box(0.4, 1.1, 0.4), 0x8d8a86, { ink: 1.05 }); lp.position.set(x + 2.8, 0.55, z); const gl = new THREE.Mesh(box(0.3, 0.25, 0.42), glowMat); gl.position.set(x + 2.8, 1.0, z); G.add(lp, gl); }
   // small shrine in the clearing
@@ -216,10 +207,10 @@ export const canyon = makeArea('canyon', 0, -420, [-20, 20, -54, 44]);
   };
   A.heightAt = (x, z) => { const lz = z - A.oz; return lz < 10 && lz > -14 ? -Math.sin(((10 - lz) / 24) * Math.PI) * 0.9 : 0; };
   [[0, 27, 34, 34], [0, -32, 36, 38]].forEach(([x, z, w, d]) => {
-    const top = mesh(box(w, 0.4, d), 0x93a062, { receive: true }); top.position.set(x, -0.2, z); G.add(top);
+    const top = mesh(box(w, 0.4, d), 0x93a062, { receive: true }); top.position.set(x, -0.2, z); G.add(top); top.userData.grassy = true;
     const cliff = mesh(box(w - 1, 60, d - 1), 0x7d766c, { shadow: false }); cliff.position.set(x, -30.4, z); G.add(cliff);
   });
-  const depth = mesh(new THREE.PlaneGeometry(300, 300), 0x4a5a78, { shadow: false }); depth.rotation.x = -Math.PI / 2; depth.position.y = -55; G.add(depth);
+  const depth = mesh(new THREE.PlaneGeometry(300, 300), 0x4a5a78, { shadow: false, kind: 'rock' }); depth.rotation.x = -Math.PI / 2; depth.position.y = -55; G.add(depth);
   // rope bridge
   const planks = A.planks = [];
   for (let i = 0; i <= 30; i++) { const lz = 10 - i * 0.8, y = -Math.sin(((10 - lz) / 24) * Math.PI) * 0.9; const p = mesh(box(2.6, 0.12, 0.6), 0x8a6a4a); p.position.set(0, y - 0.06, lz); G.add(p); planks.push(p); }
@@ -237,16 +228,15 @@ export const canyon = makeArea('canyon', 0, -420, [-20, 20, -54, 44]);
     const crest = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.45, 20), new THREE.MeshBasicMaterial({ color: 0xf2ede4, side: THREE.DoubleSide })); crest.position.set(x + 0.72, 3.8, z + 0.01);
     G.add(pole, flag, crest); A.anim.push(t => { flag.rotation.y = Math.sin(t * 2 + x) * 0.2; crest.rotation.y = flag.rotation.y; });
   });
-  const pines = []; for (let i = 0; i < 24; i++) { const side = i % 2 ? 1 : -1; pines.push([side * (8 + r() * 8), 0, i < 12 ? 20 + r() * 20 : -44 + r() * 8, 0.8 + r() * 0.6]); }
-  instanced(G, cyl(0.18, 0.28, 2, 6), 0x5a3d2e, pines.map(p => [p[0], p[3], p[2], p[3]]));
-  [[2.2, 2.4, 2.2], [1.7, 2, 3.4], [1.1, 1.6, 4.5]].forEach(([rad, h, y]) => instanced(G, new THREE.ConeGeometry(rad, h, 7), 0x2f5d45, pines.map(p => [p[0], y * p[3], p[2], p[3]])));
+  const pines_ = []; for (let i = 0; i < 24; i++) { const side = i % 2 ? 1 : -1; pines_.push([side * (8 + r() * 8), 0, i < 12 ? 20 + r() * 20 : -44 + r() * 8, 0.8 + r() * 0.6]); }
+  pines(G, pines_);
   A.spots = { start: [0, 38] };
 }
 // ================= the royal palace (mission 5 and the opening film) =================
 export const palace = makeArea('palace', 0, 420, [-18, 18, -14, 44]);
 {
   const A = palace, G = A.g, red = 0xb0352a, gold = 0xe2b442;
-  const ground = mesh(new THREE.PlaneGeometry(120, 140), 0x8f9a6a, { shadow: false, receive: true }); ground.rotation.x = -Math.PI / 2; G.add(ground);
+  const ground = mesh(new THREE.PlaneGeometry(120, 140), 0x8f9a6a, { shadow: false, receive: true }); ground.userData.grassy = true; patchGround(ground, 44); ground.rotation.x = -Math.PI / 2; G.add(ground);
   const plaza = mesh(new THREE.PlaneGeometry(34, 62), 0xd6cfc2, { shadow: false, receive: true }); plaza.rotation.x = -Math.PI / 2; plaza.position.set(0, 0.02, 14); G.add(plaza);
   const runner = mesh(new THREE.PlaneGeometry(3.2, 60), 0x9a2a22, { shadow: false, receive: true }); runner.rotation.x = -Math.PI / 2; runner.position.set(0, 0.03, 14); G.add(runner);
   // side halls
@@ -299,9 +289,17 @@ export const palace = makeArea('palace', 0, 420, [-18, 18, -14, 44]);
     const crest = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.45, 20), new THREE.MeshBasicMaterial({ color: 0xf2ede4, side: THREE.DoubleSide })); crest.position.set(0.72, 3.8, 0.01);
     g.add(pole, flag, crest); G.add(g); A.crane.push(g); A.anim.push(t => { flag.rotation.y = crest.rotation.y = Math.sin(t * 2 + x) * 0.2; });
   });
-  const r = rng(21), pines = []; for (let i = 0; i < 30; i++) { const sd = i % 2 ? 1 : -1; pines.push([sd * (28 + r() * 14), 0, 50 - r() * 100, 0.9 + r() * 0.6]); }
-  instanced(G, cyl(0.18, 0.28, 2, 6), 0x5a3d2e, pines.map(p => [p[0], p[3], p[2], p[3]]));
-  [[2.2, 2.4, 2.2], [1.7, 2, 3.4], [1.1, 1.6, 4.5]].forEach(([rad, h, y]) => instanced(G, new THREE.ConeGeometry(rad, h, 7), 0x2f5d45, pines.map(p => [p[0], y * p[3], p[2], p[3]])));
+  const r = rng(21), pines_ = []; for (let i = 0; i < 30; i++) { const sd = i % 2 ? 1 : -1; pines_.push([sd * (28 + r() * 14), 0, 50 - r() * 100, 0.9 + r() * 0.6]); }
+  pines(G, pines_);
   A.spots = { start: [0, 40] };
 }
 export const AREAS = { village, road, bamboo, canyon, palace };
+// ---------- finishing touches for the richer look ----------
+// small flames in the stone lanterns (they show at dusk and night)
+[village, bamboo, palace].forEach(A => A.g.traverse(o => { if (o.isMesh && o.material === glowMat) { const f = fire(o.parent, 0.22, { seed: o.position.x * 7 + o.position.z, night: true }); f.position.copy(o.position).add(new THREE.Vector3(0, -0.08, 0)); } }));
+Object.values(AREAS).forEach(A => bakeUV(A.g)); bakeUV(mountains);
+grass(village, { color: 0x86a64e, seed: 4 });
+grass(road, { color: 0x8fa456, count: 0.8, seed: 5, pad: 4 });
+grass(bamboo, { color: 0x5f8a3a, count: 0.9, seed: 6, pad: 4 });
+grass(palace, { color: 0x839a58, count: 0.5, seed: 7, pad: 2 });
+grass(canyon, { color: 0x8aa052, count: 0.45, seed: 8, pad: 0 });
